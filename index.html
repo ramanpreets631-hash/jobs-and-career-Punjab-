@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jobs and Career-Punjab | Latest Government, Banking & Private Jobs 2026–27</title>
+  <meta name="description" content="Latest Punjab government jobs, police, teaching, health, banking, railway, and private sector notifications with verified eligibility, salary, PDF links, and direct official apply links.">
+  <meta property="og:title" content="Jobs and Career-Punjab | Latest Government & Private Jobs">
+  <meta property="og:description" content="Daily verified Punjab government, banking, and private job notifications with official apply links.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="visibility:hidden">
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="logo" href="index.html">
+        <span class="logo-mark">JC</span>
+        <span class="logo-text">
+          Jobs &amp; Career-Punjab
+          <small>Verified Official Job Alerts</small>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="#jobs">Latest Jobs</a>
+        <a href="#how-it-works">How It Works</a>
+        <div class="nav-auth" id="nav-auth-slot">
+          <a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
+          <a href="login.html?mode=register" class="btn btn-gold btn-sm">Register Free</a>
+        </div>
+      </nav>
+    </div>
+    <div class="brand-stripe"></div>
+  </header>
+
+  <div class="ticker-bar">
+    <div class="container ticker-inner">
+      <span class="ticker-pill">Latest Alert</span>
+      <span class="ticker-text" id="ticker-text">Latest 2026–27 Punjab Government, Banking &amp; Private Job alerts updated daily. Create a free account to save jobs and track your official applications!</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <img class="hero-bg" src="assets/hero-banner.jpg" alt="Indian graduates and job seekers outside a modern government office building">
+      <div class="hero-overlay"></div>
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-eyebrow">&#9733; Trusted Punjab &amp; All-India Career Portal</span>
+          <h1>Find Your Next Government &amp; Career Opportunity</h1>
+          <p>Browse verified notifications across Punjab Police, Teaching, Health, Banking, Clerk/PSSSB, Railways, and Private sectors — with direct official website apply links and PDF alerts.</p>
+          <form class="hero-search" id="hero-search-form">
+            <input type="text" id="hero-search-input" placeholder="Search job title, department, or qualification (e.g. Clerk, 12th, B.Ed)..." aria-label="Search jobs">
+            <button type="submit" class="btn btn-apply">Search Jobs</button>
+          </form>
+          <div class="hero-actions">
+            <a href="#jobs" class="btn btn-gold">Browse All Vacancies</a>
+            <a href="login.html?mode=register" class="btn btn-outline-light">Create Free Job Profile</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Ribbon -->
+    <div class="container stats-wrap">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-value" id="stat-active">—</span>
+          <span class="stat-label">Active Job Notifications</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-vacancies">—</span>
+          <span class="stat-label">Total Open Vacancies</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-soon">—</span>
+          <span class="stat-label">Closing Within 7 Days</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">100%</span>
+          <span class="stat-label">Direct Official Apply Links</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <section class="section" id="categories">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Browse Jobs by Category</h2>
+            <p>Select a sector below to instantly filter open recruitment notifications.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="clear-cat-btn">Show All Categories</button>
+        </div>
+        <div class="cat-grid" id="category-grid"></div>
+      </div>
+    </section>
+
+    <!-- Job Listings -->
+    <section class="section" id="jobs">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Latest Job Notifications</h2>
+            <p>Every Apply Online button redirects straight to the official recruitment website.</p>
+          </div>
+        </div>
+
+        <div id="demo-banner" class="notice notice-info hidden">
+          <strong>Preview Mode:</strong> Showing sample job listings. Connect your Supabase project in <code>js/config.js</code> to load live database jobs, user accounts, and the admin panel.
+        </div>
+
+        <div class="filter-panel">
+          <div class="filter-row">
+            <input type="text" id="filter-search" placeholder="Filter by title, department, location...">
+            <select id="filter-category" aria-label="Filter by category">
+              <option value="">All Categories</option>
+            </select>
+            <select id="filter-status" aria-label="Filter by status">
+              <option value="">All Statuses</option>
+              <option value="Open">Open Now</option>
+              <option value="Closing Soon">Closing Soon</option>
+              <option value="Closed">Closed</option>
+            </select>
+            <select id="filter-sort" aria-label="Sort jobs">
+              <option value="latest">Sort: Latest / Featured</option>
+              <option value="deadline">Sort: Closing Soonest</option>
+              <option value="vacancies">Sort: Most Vacancies</option>
+            </select>
+            <button type="button" class="btn btn-outline" id="reset-filters-btn">Reset</button>
+          </div>
+          <div class="filter-meta">
+            <span id="results-count">Loading job notifications...</span>
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button type="button" id="view-cards-btn" class="active">Cards View</button>
+              <button type="button" id="view-table-btn">Table View</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="jobs-container">
+          <div class="empty-state"><h3>Loading latest vacancies...</h3></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured & Upcoming Deadlines -->
+    <section class="section">
+      <div class="container">
+        <div class="two-col">
+          <div class="panel">
+            <h3>Featured Opportunities <span class="badge badge-featured">Top Picks</span></h3>
+            <div class="mini-list" id="featured-list">
+              <div class="mini-item"><span class="mini-item-sub">Loading...</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Upcoming Last Dates <span class="badge badge-soon">Act Fast</span></h3>
+            <div class="mini-list" id="deadlines-list">
+              <div class="mini-item"><span class="mini-item-sub">Loading...</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>How Our Portal Works</h2>
+            <p>Simple, transparent, and built to connect candidates directly with official portals.</p>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h4>Create Your Free Account</h4>
+            <p>Register with your qualification, district, and preferred categories so all your details are saved safely in your profile.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h4>Verify Official Notification</h4>
+            <p>Check eligibility, age limits, salary, exam dates, selection process, and official PDF notification right on the job detail page.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h4>Apply on Official Website</h4>
+            <p>Click <strong>Apply Online</strong> to redirect directly to the verified official recruitment website — no middlemen, no extra fees.</p>
+          </div>
+        </div>
+
+        <div class="cta-banner">
+          <div>
+            <h3>Never Miss an Important Last Date</h3>
+            <p>Sign up free to save your profile details, bookmark favorite government &amp; banking vacancies, and track every official link you applied to.</p>
+          </div>
+          <a href="login.html?mode=register" class="btn btn-gold btn-lg">Register Free Now</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Jobs and Career-Punjab</h4>
+          <p style="font-size:0.88rem;color:rgba(255,255,255,0.75);margin:0;">Your independent career information portal for Punjab government, banking, railway, teaching, health, and private sector openings with direct official apply links.</p>
+          <div class="social-pills" id="footer-socials"></div>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="#jobs">Latest Jobs</a></li>
+            <li><a href="#categories">Job Categories</a></li>
+            <li><a href="login.html">Candidate Login</a></li>
+            <li><a href="login.html?mode=register">Free Registration</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Top Sectors</h4>
+          <ul>
+            <li><a href="#jobs" data-footer-cat="Police">Police &amp; Defence</a></li>
+            <li><a href="#jobs" data-footer-cat="Teaching">Teaching &amp; Education</a></li>
+            <li><a href="#jobs" data-footer-cat="Health">Health &amp; Medical</a></li>
+            <li><a href="#jobs" data-footer-cat="Banking">Banking &amp; Finance</a></li>
+            <li><a href="#jobs" data-footer-cat="Clerk & SSC">Clerk &amp; PSSSB</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Help &amp; Support</h4>
+          <ul>
+            <li>Email: <a id="footer-email" href="mailto:support@jobsandcareerpunjab.in">support@jobsandcareerpunjab.in</a></li>
+            <li>Phone: <span id="footer-phone">+91 98765 00000</span></li>
+            <li style="font-size:0.8rem;color:rgba(255,255,255,0.62);">Always verify eligibility and closing dates on the official department website before paying fees.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Jobs and Career-Punjab. Independent job-information portal — not an official government website.</span>
+        <span>Built for job seekers across Punjab &amp; India</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script>
+    (function () {
+      const {
+        escapeHtml, sanitizeUrl, getJobImage, getEffectiveStatus, daysUntil,
+        formatDate, statusBadgeHtml, fetchJobs, trackApplyClick, initPublicChrome, hydrateSiteSettings,
+        requireSiteAccess
+      } = window.JCP;
+      const categories = (window.SITE_CONFIG && window.SITE_CONFIG.CATEGORIES) || [];
+
+      let allJobs = [];
+      let activeView = "cards";
+
+      const catGrid = document.getElementById("category-grid");
+      const filterSearch = document.getElementById("filter-search");
+      const filterCat = document.getElementById("filter-category");
+      const filterStatus = document.getElementById("filter-status");
+      const filterSort = document.getElementById("filter-sort");
+      const jobsContainer = document.getElementById("jobs-container");
+      const resultsCount = document.getElementById("results-count");
+
+      // Populate category dropdown
+      categories.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat.name;
+        opt.textContent = cat.label;
+        filterCat.appendChild(opt);
+      });
+
+      function renderCategories() {
+        const counts = {};
+        allJobs.forEach((j) => {
+          counts[j.category] = (counts[j.category] || 0) + 1;
+        });
+
+        const shown = categories.slice(0, 6);
+        catGrid.innerHTML = shown.map((c) => {
+          const isActive = filterCat.value === c.name;
+          const cnt = counts[c.name] || 0;
+          return `
+            <button type="button" class="cat-card ${isActive ? "active" : ""}" data-cat="${escapeHtml(c.name)}">
+              <img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.label)}" loading="lazy">
+              <div class="cat-card-body">
+                <div class="cat-card-title">
+                  <span>${escapeHtml(c.label)}</span>
+                  <span class="cat-card-count">${cnt} ${cnt === 1 ? "Job" : "Jobs"}</span>
+                </div>
+                <div class="cat-card-sub">${escapeHtml(c.subtitle || "")}</div>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        catGrid.querySelectorAll(".cat-card").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const picked = btn.dataset.cat;
+            filterCat.value = filterCat.value === picked ? "" : picked;
+            renderCategories();
+            renderJobs();
+            document.getElementById("jobs").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+      }
+
+      function renderStatsAndSidePanels() {
+        let openCount = 0;
+        let soonCount = 0;
+        let totalVac = 0;
+
+        allJobs.forEach((job) => {
+          const st = getEffectiveStatus(job);
+          if (st !== "Closed") {
+            openCount++;
+            totalVac += Number(job.vacancies) || 0;
+          }
+          if (st === "Closing Soon") soonCount++;
+        });
+
+        document.getElementById("stat-active").textContent = openCount.toLocaleString("en-IN");
+        document.getElementById("stat-vacancies").textContent = totalVac > 0 ? totalVac.toLocaleString("en-IN") + "+" : "—";
+        document.getElementById("stat-soon").textContent = soonCount.toLocaleString("en-IN");
+
+        // Featured list
+        const featured = allJobs.filter((j) => j.is_featured).slice(0, 4);
+        const featEl = document.getElementById("featured-list");
+        if (featured.length === 0) {
+          featEl.innerHTML = `<div class="mini-item"><span class="mini-item-sub">No featured jobs yet.</span></div>`;
+        } else {
+          featEl.innerHTML = featured.map((j) => `
+            <a class="mini-item" href="job.html?id=${encodeURIComponent(j.id)}">
+              <div>
+                <div class="mini-item-title">${escapeHtml(j.title)}</div>
+                <div class="mini-item-sub">${escapeHtml(j.department)} &bull; ${j.vacancies ? j.vacancies + " Posts" : escapeHtml(j.category)}</div>
+              </div>
+              <span class="badge badge-cat">View &rarr;</span>
+            </a>
+          `).join("");
+        }
+
+        // Deadlines list
+        const upcoming = allJobs
+          .filter((j) => getEffectiveStatus(j) !== "Closed")
+          .sort((a, b) => (a.last_date || "9999").localeCompare(b.last_date || "9999"))
+          .slice(0, 4);
+        const deadEl = document.getElementById("deadlines-list");
+        if (upcoming.length === 0) {
+          deadEl.innerHTML = `<div class="mini-item"><span class="mini-item-sub">No upcoming deadlines.</span></div>`;
+        } else {
+          deadEl.innerHTML = upcoming.map((j) => {
+            const d = daysUntil(j.last_date);
+            const tag = d === 0 ? "Today" : d > 0 ? `${d}d left` : "Check";
+            return `
+              <a class="mini-item" href="job.html?id=${encodeURIComponent(j.id)}">
+                <div>
+                  <div class="mini-item-title">${escapeHtml(j.title)}</div>
+                  <div class="mini-item-sub">Last Date: ${escapeHtml(formatDate(j.last_date))}</div>
+                </div>
+                <span class="badge ${d !== null && d <= 7 ? "badge-soon" : "badge-open"}">${escapeHtml(tag)}</span>
+              </a>
+            `;
+          }).join("");
+        }
+      }
+
+      function getFilteredJobs() {
+        const q = filterSearch.value.trim().toLowerCase();
+        const cat = filterCat.value;
+        const st = filterStatus.value;
+        const sort = filterSort.value;
+
+        const filtered = allJobs.filter((j) => {
+          const eff = getEffectiveStatus(j);
+          if (cat && j.category !== cat) return false;
+          if (st && eff !== st) return false;
+          if (q) {
+            const hay = `${j.title} ${j.department} ${j.qualification} ${j.location} ${j.category}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (sort === "deadline") {
+          filtered.sort((a, b) => (a.last_date || "9999").localeCompare(b.last_date || "9999"));
+        } else if (sort === "vacancies") {
+          filtered.sort((a, b) => (Number(b.vacancies) || 0) - (Number(a.vacancies) || 0));
+        } else {
+          filtered.sort((a, b) => {
+            if (Boolean(b.is_featured) !== Boolean(a.is_featured)) return b.is_featured ? 1 : -1;
+            return (b.posted_date || "").localeCompare(a.posted_date || "");
+          });
+        }
+        return filtered;
+      }
+
+      function bindApplyTracking() {
+        jobsContainer.querySelectorAll("[data-apply-job]").forEach((link) => {
+          link.addEventListener("click", () => {
+            const jobId = link.dataset.applyJob;
+            const job = allJobs.find((j) => j.id === jobId);
+            if (job) trackApplyClick(job);
+          });
+        });
+      }
+
+      function renderJobs() {
+        const list = getFilteredJobs();
+        resultsCount.textContent = `Showing ${list.length} of ${allJobs.length} job notifications`;
+
+        if (!list.length) {
+          jobsContainer.innerHTML = `
+            <div class="empty-state">
+              <h3>No matching jobs found</h3>
+              <p>Try clearing your search or choosing another category to see all available vacancies.</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (activeView === "cards") {
+          jobsContainer.innerHTML = `<div class="jobs-grid">${list.map((j) => {
+            const st = getEffectiveStatus(j);
+            const img = sanitizeUrl(getJobImage(j), "assets/cat-office.jpg");
+            const applyUrl = sanitizeUrl(j.apply_url, "#");
+            const pdfUrl = sanitizeUrl(j.notification_url, "");
+            return `
+              <article class="job-card ${st === "Closing Soon" ? "is-soon" : ""}">
+                <div class="job-card-head">
+                  <img class="job-thumb" src="${escapeHtml(img)}" alt="${escapeHtml(j.category)}" loading="lazy">
+                  <div class="job-head-info">
+                    <div class="job-badges">
+                      ${statusBadgeHtml(st)}
+                      <span class="badge badge-cat">${escapeHtml(j.category)}</span>
+                      ${j.is_featured ? '<span class="badge badge-featured">Featured</span>' : ""}
+                    </div>
+                    <h3 class="job-title">
+                      <a href="job.html?id=${encodeURIComponent(j.id)}">${escapeHtml(j.title)}</a>
+                    </h3>
+                    <div class="job-dept">${escapeHtml(j.department)}</div>
+                  </div>
+                </div>
+                <div class="job-meta-grid">
+                  <div class="job-meta-item"><strong>Vacancies</strong>${j.vacancies ? escapeHtml(j.vacancies.toLocaleString("en-IN")) + " Posts" : "Check PDF"}</div>
+                  <div class="job-meta-item"><strong>Last Date</strong>${escapeHtml(formatDate(j.last_date))}</div>
+                  <div class="job-meta-item"><strong>Qualification</strong>${escapeHtml(j.qualification)}</div>
+                  <div class="job-meta-item"><strong>Salary / Pay</strong>${escapeHtml(j.salary || "As per norms")}</div>
+                </div>
+                <div class="job-card-actions">
+                  <a class="btn btn-outline btn-sm" href="job.html?id=${encodeURIComponent(j.id)}">View Details</a>
+                  ${pdfUrl ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ""}
+                  <a class="btn btn-apply btn-sm" href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" data-apply-job="${escapeHtml(j.id)}">Apply Online &nearr;</a>
+                </div>
+              </article>
+            `;
+          }).join("")}</div>`;
+        } else {
+          jobsContainer.innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Department</th>
+                    <th>Job Title</th>
+                    <th>Vacancies</th>
+                    <th>Qualification</th>
+                    <th>Salary</th>
+                    <th>Last Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map((j, i) => {
+                    const st = getEffectiveStatus(j);
+                    const applyUrl = sanitizeUrl(j.apply_url, "#");
+                    return `
+                      <tr class="${st === "Closing Soon" ? "row-soon" : ""}">
+                        <td>${i + 1}</td>
+                        <td><strong>${escapeHtml(j.department)}</strong><br><small style="color:var(--ink-muted)">${escapeHtml(j.category)}</small></td>
+                        <td>
+                          <a href="job.html?id=${encodeURIComponent(j.id)}" style="font-weight:700">${escapeHtml(j.title)}</a><br>
+                          ${statusBadgeHtml(st)}
+                        </td>
+                        <td>${j.vacancies ? escapeHtml(j.vacancies) : "—"}</td>
+                        <td>${escapeHtml(j.qualification)}</td>
+                        <td>${escapeHtml(j.salary || "—")}</td>
+                        <td style="white-space:nowrap">${escapeHtml(formatDate(j.last_date))}</td>
+                        <td style="white-space:nowrap">
+                          <a class="btn btn-outline btn-sm" href="job.html?id=${encodeURIComponent(j.id)}">Details</a>
+                          <a class="btn btn-apply btn-sm" href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" data-apply-job="${escapeHtml(j.id)}">Apply</a>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+        bindApplyTracking();
+      }
+
+      // Events
+      document.getElementById("hero-search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        filterSearch.value = document.getElementById("hero-search-input").value;
+        renderJobs();
+        document.getElementById("jobs").scrollIntoView({ behavior: "smooth" });
+      });
+
+      [filterSearch, filterCat, filterStatus, filterSort].forEach((el) => {
+        el.addEventListener("input", () => {
+          if (el === filterCat) renderCategories();
+          renderJobs();
+        });
+        el.addEventListener("change", () => {
+          if (el === filterCat) renderCategories();
+          renderJobs();
+        });
+      });
+
+      document.getElementById("clear-cat-btn").addEventListener("click", () => {
+        filterCat.value = "";
+        renderCategories();
+        renderJobs();
+      });
+
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        filterSearch.value = "";
+        filterCat.value = "";
+        filterStatus.value = "";
+        filterSort.value = "latest";
+        document.getElementById("hero-search-input").value = "";
+        renderCategories();
+        renderJobs();
+      });
+
+      document.getElementById("view-cards-btn").addEventListener("click", () => {
+        activeView = "cards";
+        document.getElementById("view-cards-btn").classList.add("active");
+        document.getElementById("view-table-btn").classList.remove("active");
+        renderJobs();
+      });
+
+      document.getElementById("view-table-btn").addEventListener("click", () => {
+        activeView = "table";
+        document.getElementById("view-table-btn").classList.add("active");
+        document.getElementById("view-cards-btn").classList.remove("active");
+        renderJobs();
+      });
+
+      document.querySelectorAll("[data-footer-cat]").forEach((a) => {
+        a.addEventListener("click", () => {
+          filterCat.value = a.dataset.footerCat;
+          renderCategories();
+          renderJobs();
+        });
+      });
+
+      // Boot: enforce login-first access before showing main portal
+      async function init() {
+        const allowed = await requireSiteAccess();
+        if (!allowed) return;
+        document.body.style.visibility = "visible";
+
+        initPublicChrome();
+        hydrateSiteSettings();
+        renderCategories();
+        try {
+          const { jobs, fromDemo } = await fetchJobs();
+          allJobs = jobs;
+          if (fromDemo) {
+            document.getElementById("demo-banner").classList.remove("hidden");
+          }
+          renderCategories();
+          renderStatsAndSidePanels();
+          renderJobs();
+        } catch (err) {
+          jobsContainer.innerHTML = `<div class="notice notice-error">Could not load jobs: ${escapeHtml(err.message || "Database error")}. Check your Supabase URL and schema setup.</div>`;
+          resultsCount.textContent = "Error loading jobs";
+        }
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Account &amp; Saved Jobs | Jobs and Career-Punjab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="logo" href="index.html">
+        <span class="logo-mark">JC</span>
+        <span class="logo-text">
+          Jobs &amp; Career-Punjab
+          <small>Candidate Dashboard</small>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#jobs">Latest Jobs</a>
+        <button type="button" class="btn btn-outline-light btn-sm" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+    <div class="brand-stripe"></div>
+  </header>
+
+  <main class="container dashboard-shell">
+    <div class="dashboard-top">
+      <div>
+        <h1 id="welcome-title">My Account</h1>
+        <p style="margin:4px 0 0;color:var(--ink-muted)" id="welcome-sub">Manage your stored profile details, saved jobs, and application redirects.</p>
+      </div>
+      <a href="index.html#jobs" class="btn btn-apply">Browse New Jobs</a>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="num" id="kpi-saved">0</div>
+        <div class="lbl">Saved / Bookmarked Jobs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num" id="kpi-applied">0</div>
+        <div class="lbl">Official Links Opened</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num" id="kpi-qual" style="font-size:1.15rem;padding-top:6px;">—</div>
+        <div class="lbl">Saved Qualification</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num" id="kpi-dist" style="font-size:1.15rem;padding-top:6px;">—</div>
+        <div class="lbl">Home District</div>
+      </div>
+    </div>
+
+    <div class="dash-tabs">
+      <button type="button" class="active" data-tab="profile">My Profile Details</button>
+      <button type="button" data-tab="saved">Saved Jobs</button>
+      <button type="button" data-tab="applied">Applied / Redirect History</button>
+    </div>
+
+    <!-- Profile Form Tab -->
+    <section class="panel" id="tab-panel-profile">
+      <h3>Personal &amp; Career Details <span class="badge badge-open">Synced to Supabase</span></h3>
+      <div id="profile-msg" class="notice hidden"></div>
+      <form id="profile-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="pf-name">Full Name</label>
+            <input type="text" id="pf-name" required>
+          </div>
+          <div class="form-group">
+            <label for="pf-email">Email Address (Account)</label>
+            <input type="email" id="pf-email" disabled style="background:var(--bg)">
+          </div>
+          <div class="form-group">
+            <label for="pf-phone">Phone Number</label>
+            <input type="tel" id="pf-phone">
+          </div>
+          <div class="form-group">
+            <label for="pf-dob">Date of Birth</label>
+            <input type="date" id="pf-dob">
+          </div>
+          <div class="form-group">
+            <label for="pf-district">District</label>
+            <select id="pf-district"></select>
+          </div>
+          <div class="form-group">
+            <label for="pf-state">State</label>
+            <input type="text" id="pf-state">
+          </div>
+          <div class="form-group full">
+            <label for="pf-qual">Highest Qualification</label>
+            <select id="pf-qual"></select>
+          </div>
+          <div class="form-group full">
+            <label>Preferred Job Categories</label>
+            <div class="checkbox-grid" id="pf-categories"></div>
+          </div>
+          <div class="form-group full" style="margin-top:8px">
+            <button type="submit" class="btn btn-primary btn-lg" id="save-profile-btn">Save Profile Changes</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Saved Jobs Tab -->
+    <section class="panel hidden" id="tab-panel-saved">
+      <h3>Saved / Bookmarked Jobs</h3>
+      <div id="saved-jobs-list">Loading...</div>
+    </section>
+
+    <!-- Applied History Tab -->
+    <section class="panel hidden" id="tab-panel-applied">
+      <h3>Official Application Redirect History</h3>
+      <p style="margin:-6px 0 14px;font-size:0.86rem;color:var(--ink-muted)">Whenever you click <strong>Apply Online</strong> while logged in, we record it here so you can return to the official portal anytime.</p>
+      <div id="applied-jobs-list">Loading...</div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script>
+    (function () {
+      const {
+        sb, escapeHtml, sanitizeUrl, formatDate, formatDateTime, getCurrentUserProfile,
+        showToast, initPublicChrome, getDemoCurrentUser, setDemoCurrentUser,
+        getDemoUsers, saveDemoUsers, clearAllDemoAuth
+      } = window.JCP;
+      const cfg = window.SITE_CONFIG || {};
+
+      let currentSession = null;
+      let demoProfile = null;
+
+      // Populate selects
+      const distEl = document.getElementById("pf-district");
+      distEl.innerHTML = '<option value="">Select district</option>' +
+        (cfg.PUNJAB_DISTRICTS || []).map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+
+      const qualEl = document.getElementById("pf-qual");
+      qualEl.innerHTML = '<option value="">Select qualification</option>' +
+        (cfg.QUALIFICATIONS || []).map((q) => `<option value="${escapeHtml(q)}">${escapeHtml(q)}</option>`).join("");
+
+      const catsEl = document.getElementById("pf-categories");
+      catsEl.innerHTML = (cfg.CATEGORIES || []).map((c) => `
+        <label class="check-pill">
+          <input type="checkbox" name="pf-cat" value="${escapeHtml(c.name)}">
+          <span>${escapeHtml(c.name)}</span>
+        </label>
+      `).join("");
+
+      // Tabs
+      document.querySelectorAll(".dash-tabs button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".dash-tabs button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          ["profile", "saved", "applied"].forEach((t) => {
+            document.getElementById(`tab-panel-${t}`).classList.toggle("hidden", t !== btn.dataset.tab);
+          });
+        });
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        if (sb) {
+          await sb.auth.signOut();
+        } else {
+          clearAllDemoAuth();
+        }
+        window.location.href = "login.html";
+      });
+
+      async function loadSavedJobs() {
+        const wrap = document.getElementById("saved-jobs-list");
+        const { data, error } = await sb
+          .from("saved_jobs")
+          .select("id, created_at, jobs(*)")
+          .eq("user_id", currentSession.user.id)
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          wrap.innerHTML = `<div class="notice notice-error">${escapeHtml(error.message)}</div>`;
+          return;
+        }
+        const rows = (data || []).filter((r) => r.jobs);
+        document.getElementById("kpi-saved").textContent = rows.length;
+
+        if (!rows.length) {
+          wrap.innerHTML = `<div class="empty-state"><h3>No saved jobs yet</h3><p>Open any job listing and click <strong>Save / Bookmark Job</strong> to keep it here.</p></div>`;
+          return;
+        }
+
+        wrap.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Job Title</th><th>Department</th><th>Last Date</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                ${rows.map((r) => `
+                  <tr>
+                    <td><a href="job.html?id=${encodeURIComponent(r.jobs.id)}" style="font-weight:700">${escapeHtml(r.jobs.title)}</a></td>
+                    <td>${escapeHtml(r.jobs.department)}</td>
+                    <td>${escapeHtml(formatDate(r.jobs.last_date))}</td>
+                    <td style="white-space:nowrap">
+                      <a class="btn btn-apply btn-sm" href="${escapeHtml(sanitizeUrl(r.jobs.apply_url, "#"))}" target="_blank" rel="noopener noreferrer">Apply</a>
+                      <button type="button" class="btn btn-outline btn-sm" data-unsave="${escapeHtml(r.id)}">Remove</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        wrap.querySelectorAll("[data-unsave]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            await sb.from("saved_jobs").delete().eq("id", btn.dataset.unsave);
+            showToast("Bookmark removed.", "info");
+            loadSavedJobs();
+          });
+        });
+      }
+
+      async function loadAppliedHistory() {
+        const wrap = document.getElementById("applied-jobs-list");
+        const { data, error } = await sb
+          .from("applications")
+          .select("id, apply_url, clicked_at, jobs(id, title, department, last_date)")
+          .eq("user_id", currentSession.user.id)
+          .order("clicked_at", { ascending: false });
+
+        if (error) {
+          wrap.innerHTML = `<div class="notice notice-error">${escapeHtml(error.message)}</div>`;
+          return;
+        }
+        const rows = data || [];
+        document.getElementById("kpi-applied").textContent = rows.length;
+
+        if (!rows.length) {
+          wrap.innerHTML = `<div class="empty-state"><h3>No applications tracked yet</h3><p>When you click Apply Online on a job while logged in, it will appear here automatically.</p></div>`;
+          return;
+        }
+
+        wrap.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Job Title</th><th>Department</th><th>Opened On</th><th>Official Portal</th></tr>
+              </thead>
+              <tbody>
+                ${rows.map((r) => `
+                  <tr>
+                    <td>${r.jobs ? `<a href="job.html?id=${encodeURIComponent(r.jobs.id)}" style="font-weight:700">${escapeHtml(r.jobs.title)}</a>` : "Deleted Job"}</td>
+                    <td>${r.jobs ? escapeHtml(r.jobs.department) : "—"}</td>
+                    <td>${escapeHtml(formatDateTime(r.clicked_at))}</td>
+                    <td><a class="btn btn-primary btn-sm" href="${escapeHtml(sanitizeUrl(r.apply_url, "#"))}" target="_blank" rel="noopener noreferrer">Open Official Site &nearr;</a></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Save profile updates
+      document.getElementById("profile-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("save-profile-btn");
+        const msg = document.getElementById("profile-msg");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+        msg.classList.add("hidden");
+
+        if (!sb && demoProfile) {
+          const updated = {
+            ...demoProfile,
+            full_name: document.getElementById("pf-name").value.trim(),
+            phone: document.getElementById("pf-phone").value.trim(),
+            date_of_birth: document.getElementById("pf-dob").value || null,
+            district: distEl.value,
+            state: document.getElementById("pf-state").value.trim() || "Punjab",
+            qualification: qualEl.value,
+            preferred_categories: Array.from(document.querySelectorAll('input[name="pf-cat"]:checked')).map((el) => el.value)
+          };
+          setDemoCurrentUser(updated);
+          const list = getDemoUsers().map((u) => u.email.toLowerCase() === updated.email.toLowerCase() ? { ...u, ...updated } : u);
+          saveDemoUsers(list);
+          demoProfile = updated;
+          document.getElementById("welcome-title").textContent = `Welcome, ${updated.full_name || "Candidate"}`;
+          document.getElementById("kpi-qual").textContent = updated.qualification || "—";
+          document.getElementById("kpi-dist").textContent = updated.district || "—";
+          msg.className = "notice notice-success";
+          msg.textContent = "Profile updated in local preview mode. Connect Supabase in js/config.js for permanent database sync.";
+          msg.classList.remove("hidden");
+          btn.disabled = false;
+          btn.textContent = "Save Profile Changes";
+          showToast("Profile updated!", "success");
+          return;
+        }
+
+        const payload = {
+          id: currentSession.user.id,
+          email: currentSession.user.email,
+          full_name: document.getElementById("pf-name").value.trim(),
+          phone: document.getElementById("pf-phone").value.trim(),
+          date_of_birth: document.getElementById("pf-dob").value || null,
+          district: distEl.value,
+          state: document.getElementById("pf-state").value.trim() || "Punjab",
+          qualification: qualEl.value,
+          preferred_categories: Array.from(document.querySelectorAll('input[name="pf-cat"]:checked')).map((el) => el.value)
+        };
+
+        try {
+          const { error } = await sb.from("profiles").upsert(payload, { onConflict: "id" });
+          if (error) throw error;
+          document.getElementById("welcome-title").textContent = `Welcome, ${payload.full_name || "Candidate"}`;
+          document.getElementById("kpi-qual").textContent = payload.qualification || "—";
+          document.getElementById("kpi-dist").textContent = payload.district || "—";
+          msg.className = "notice notice-success";
+          msg.textContent = "Your profile details have been saved to Supabase.";
+          msg.classList.remove("hidden");
+          showToast("Profile updated!", "success");
+        } catch (err) {
+          msg.className = "notice notice-error";
+          msg.textContent = err.message || "Could not update profile.";
+          msg.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Save Profile Changes";
+        }
+      });
+
+      async function init() {
+        initPublicChrome();
+        if (!sb) {
+          demoProfile = getDemoCurrentUser();
+          if (!demoProfile) {
+            window.location.href = "login.html";
+            return;
+          }
+          document.getElementById("welcome-title").textContent = `Welcome, ${demoProfile.full_name || demoProfile.email.split("@")[0]}`;
+          document.getElementById("pf-name").value = demoProfile.full_name || "";
+          document.getElementById("pf-email").value = demoProfile.email || "";
+          document.getElementById("pf-phone").value = demoProfile.phone || "";
+          document.getElementById("pf-dob").value = demoProfile.date_of_birth || "";
+          distEl.value = demoProfile.district || "";
+          document.getElementById("pf-state").value = demoProfile.state || "Punjab";
+          qualEl.value = demoProfile.qualification || "";
+          const prefs = Array.isArray(demoProfile.preferred_categories) ? demoProfile.preferred_categories : [];
+          document.querySelectorAll('input[name="pf-cat"]').forEach((el) => {
+            el.checked = prefs.includes(el.value);
+          });
+          document.getElementById("kpi-qual").textContent = demoProfile.qualification || "—";
+          document.getElementById("kpi-dist").textContent = demoProfile.district || "—";
+          document.getElementById("saved-jobs-list").innerHTML = `<div class="empty-state"><h3>Connect Supabase for Bookmarks</h3><p>Bookmarks sync directly to your Supabase database once connected in <code>js/config.js</code>.</p></div>`;
+          document.getElementById("applied-jobs-list").innerHTML = `<div class="empty-state"><h3>Connect Supabase for History</h3><p>Application redirect logs sync to Supabase once connected in <code>js/config.js</code>.</p></div>`;
+          return;
+        }
+        const { session, profile } = await getCurrentUserProfile();
+        if (!session) {
+          window.location.href = "login.html";
+          return;
+        }
+        currentSession = session;
+
+        const p = profile || {};
+        document.getElementById("welcome-title").textContent = `Welcome, ${p.full_name || session.user.email.split("@")[0]}`;
+        document.getElementById("pf-name").value = p.full_name || "";
+        document.getElementById("pf-email").value = session.user.email || "";
+        document.getElementById("pf-phone").value = p.phone || "";
+        document.getElementById("pf-dob").value = p.date_of_birth || "";
+        distEl.value = p.district || "";
+        document.getElementById("pf-state").value = p.state || "Punjab";
+        qualEl.value = p.qualification || "";
+        const prefs = Array.isArray(p.preferred_categories) ? p.preferred_categories : [];
+        document.querySelectorAll('input[name="pf-cat"]').forEach((el) => {
+          el.checked = prefs.includes(el.value);
+        });
+
+        document.getElementById("kpi-qual").textContent = p.qualification || "—";
+        document.getElementById("kpi-dist").textContent = p.district || "—";
+
+        await Promise.all([loadSavedJobs(), loadAppliedHistory()]);
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>

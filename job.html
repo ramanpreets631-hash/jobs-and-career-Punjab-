@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Job Details | Jobs and Career-Punjab</title>
+  <meta name="description" content="Complete job details, eligibility criteria, age limit, salary, important dates, official PDF notification, and direct apply link.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="visibility:hidden">
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="logo" href="index.html">
+        <span class="logo-mark">JC</span>
+        <span class="logo-text">
+          Jobs &amp; Career-Punjab
+          <small>Verified Official Job Alerts</small>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#categories">Categories</a>
+        <a href="index.html#jobs">Latest Jobs</a>
+        <div class="nav-auth" id="nav-auth-slot">
+          <a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
+          <a href="login.html?mode=register" class="btn btn-gold btn-sm">Register Free</a>
+        </div>
+      </nav>
+    </div>
+    <div class="brand-stripe"></div>
+  </header>
+
+  <main class="container" id="job-main">
+    <div class="breadcrumb noprint">
+      <a href="index.html">Home</a> / <a href="index.html#jobs">Latest Jobs</a> / <span id="crumb-title">Loading...</span>
+    </div>
+
+    <div id="job-content">
+      <div class="empty-state"><h3>Loading job notification...</h3></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>&copy; 2026 Jobs and Career-Punjab. Always verify final details from the official department notification.</span>
+        <a href="index.html" style="color:var(--gold);font-weight:700;">&larr; Back to All Jobs</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script>
+    (function () {
+      const {
+        sb, escapeHtml, sanitizeUrl, getJobImage, getEffectiveStatus, formatDate,
+        statusBadgeHtml, fetchJobById, getSession, trackApplyClick, showToast, initPublicChrome,
+        requireSiteAccess
+      } = window.JCP;
+
+      const params = new URLSearchParams(window.location.search);
+      const jobId = params.get("id") || "";
+      const contentEl = document.getElementById("job-content");
+
+      let currentJob = null;
+      let isSaved = false;
+
+      async function checkSavedState(session) {
+        if (!sb || !session || !currentJob || String(currentJob.id).startsWith("demo-")) return false;
+        const { data } = await sb
+          .from("saved_jobs")
+          .select("id")
+          .eq("user_id", session.user.id)
+          .eq("job_id", currentJob.id)
+          .maybeSingle();
+        return Boolean(data);
+      }
+
+      async function toggleSave() {
+        const session = await getSession();
+        if (!session || !sb) {
+          showToast("Please login first to bookmark jobs in your account.", "info");
+          setTimeout(() => {
+            window.location.href = `login.html?next=${encodeURIComponent(window.location.href)}`;
+          }, 900);
+          return;
+        }
+        if (String(currentJob.id).startsWith("demo-")) {
+          showToast("Connect Supabase to save real jobs to your account.", "info");
+          return;
+        }
+        const btn = document.getElementById("save-job-btn");
+        btn.disabled = true;
+        try {
+          if (isSaved) {
+            const { error } = await sb
+              .from("saved_jobs")
+              .delete()
+              .eq("user_id", session.user.id)
+              .eq("job_id", currentJob.id);
+            if (error) throw error;
+            isSaved = false;
+            showToast("Removed from saved jobs.", "info");
+          } else {
+            const { error } = await sb
+              .from("saved_jobs")
+              .insert({ user_id: session.user.id, job_id: currentJob.id });
+            if (error) throw error;
+            isSaved = true;
+            showToast("Job saved to your account!", "success");
+          }
+          btn.textContent = isSaved ? "Saved in My Account" : "Save / Bookmark Job";
+        } catch (err) {
+          showToast(err.message || "Could not update bookmark.", "error");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function init() {
+        const allowed = await requireSiteAccess();
+        if (!allowed) return;
+        document.body.style.visibility = "visible";
+
+        initPublicChrome();
+        try {
+          const { job, related } = await fetchJobById(jobId);
+          if (!job) {
+            document.getElementById("crumb-title").textContent = "Not Found";
+            contentEl.innerHTML = `
+              <div class="empty-state">
+                <h3>Job Notification Not Found</h3>
+                <p>This listing may have been removed or the link is outdated.</p>
+                <a href="index.html" class="btn btn-primary" style="margin-top:12px">View All Active Jobs</a>
+              </div>
+            `;
+            return;
+          }
+
+          currentJob = job;
+          document.title = `${job.title} | Jobs and Career-Punjab`;
+          document.getElementById("crumb-title").textContent = job.title;
+
+          const st = getEffectiveStatus(job);
+          const heroImg = sanitizeUrl(getJobImage(job), "assets/cat-office.jpg");
+          const applyUrl = sanitizeUrl(job.apply_url, "#");
+          const pdfUrl = sanitizeUrl(job.notification_url, "");
+          const officialUrl = sanitizeUrl(job.official_website_url, "");
+
+          const session = await getSession();
+          isSaved = await checkSavedState(session);
+
+          contentEl.innerHTML = `
+            <div class="detail-layout">
+              <div>
+                <div class="detail-hero">
+                  <img src="${escapeHtml(heroImg)}" alt="${escapeHtml(job.category)}">
+                  <div class="detail-hero-body">
+                    <div class="job-badges">
+                      ${statusBadgeHtml(st)}
+                      <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff">${escapeHtml(job.category)}</span>
+                      ${job.is_featured ? '<span class="badge badge-featured" style="background:var(--gold);color:var(--navy-deep)">Featured</span>' : ""}
+                    </div>
+                    <h1>${escapeHtml(job.title)}</h1>
+                    <p>${escapeHtml(job.department)} &bull; ${escapeHtml(job.location || "Punjab")}</p>
+                  </div>
+                </div>
+
+                <div class="detail-alert">
+                  <strong>Important Notice:</strong> Clicking <b>Apply Online</b> redirects you directly to the official recruitment website. Always verify final eligibility, fee, and last date from the official notification PDF.
+                </div>
+
+                <div class="detail-section">
+                  <h2>Job Overview &amp; Key Details</h2>
+                  <div class="table-wrap">
+                    <table class="detail-kv-table">
+                      <tbody>
+                        <tr><td>Department / Organization</td><td>${escapeHtml(job.department)}</td></tr>
+                        <tr><td>Post Title</td><td>${escapeHtml(job.title)}</td></tr>
+                        <tr><td>Category</td><td>${escapeHtml(job.category)}</td></tr>
+                        <tr><td>Advertisement Number</td><td>${escapeHtml(job.advertisement_no || "See official PDF")}</td></tr>
+                        <tr><td>Total Vacancies</td><td>${job.vacancies ? escapeHtml(job.vacancies.toLocaleString("en-IN")) + " Posts" : "As per official notification"}</td></tr>
+                        <tr><td>Location</td><td>${escapeHtml(job.location || "Punjab")}</td></tr>
+                        <tr><td>Qualification Required</td><td style="white-space:pre-line">${escapeHtml(job.qualification)}</td></tr>
+                        <tr><td>Age Limit</td><td style="white-space:pre-line">${escapeHtml(job.age_limit || "Check official PDF")}</td></tr>
+                        <tr><td>Salary / Pay Scale</td><td style="white-space:pre-line">${escapeHtml(job.salary || "As per norms")}</td></tr>
+                        <tr><td>Application Fee</td><td style="white-space:pre-line">${escapeHtml(job.application_fee || "Check official PDF")}</td></tr>
+                        <tr><td>Posted Date</td><td>${escapeHtml(formatDate(job.posted_date))}</td></tr>
+                        <tr><td>Last Date to Apply</td><td><strong style="color:var(--rani)">${escapeHtml(formatDate(job.last_date))}</strong></td></tr>
+                        ${job.exam_date ? `<tr><td>Exam / Schedule</td><td>${escapeHtml(job.exam_date)}</td></tr>` : ""}
+                        <tr><td>Current Status</td><td>${statusBadgeHtml(st)}</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                ${job.description ? `
+                  <div class="detail-section">
+                    <h2>About This Recruitment</h2>
+                    <p style="margin:0;white-space:pre-line">${escapeHtml(job.description)}</p>
+                  </div>
+                ` : ""}
+
+                ${job.selection_process ? `
+                  <div class="detail-section">
+                    <h2>Selection Process</h2>
+                    <p style="margin:0;white-space:pre-line">${escapeHtml(job.selection_process)}</p>
+                  </div>
+                ` : ""}
+
+                ${job.how_to_apply ? `
+                  <div class="detail-section">
+                    <h2>How to Apply</h2>
+                    <p style="margin:0;white-space:pre-line">${escapeHtml(job.how_to_apply)}</p>
+                  </div>
+                ` : ""}
+
+                <div class="detail-section noprint" style="display:flex;flex-wrap:wrap;gap:10px;">
+                  <a class="btn btn-apply btn-lg" id="main-apply-btn" href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer">Apply Online on Official Site &nearr;</a>
+                  ${pdfUrl ? `<a class="btn btn-primary" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">Official Notification PDF</a>` : ""}
+                  ${officialUrl ? `<a class="btn btn-outline" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">Official Website</a>` : ""}
+                </div>
+              </div>
+
+              <aside class="detail-sticky noprint">
+                <div class="apply-box">
+                  <h3>Ready to Apply?</h3>
+                  <p style="margin:0;font-size:0.88rem;color:var(--ink-muted)">Last Date: <strong style="color:var(--rani)">${escapeHtml(formatDate(job.last_date))}</strong></p>
+                  <div class="stack">
+                    <a class="btn btn-apply btn-lg btn-block" id="side-apply-btn" href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer">Apply Online &nearr;</a>
+                    ${pdfUrl ? `<a class="btn btn-primary btn-block" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">Download Official PDF</a>` : ""}
+                    <button type="button" class="btn btn-outline btn-block" id="save-job-btn">${isSaved ? "Saved in My Account" : "Save / Bookmark Job"}</button>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                      <button type="button" class="btn btn-outline btn-sm" id="share-btn">Share Link</button>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print Page</button>
+                    </div>
+                  </div>
+                  <p style="margin:12px 0 0;font-size:0.78rem;color:var(--ink-soft);">Redirects safely to:<br><span style="word-break:break-all">${escapeHtml(applyUrl)}</span></p>
+                </div>
+
+                ${related && related.length ? `
+                  <div class="panel">
+                    <h3>Related Vacancies</h3>
+                    <div class="mini-list">
+                      ${related.slice(0, 3).map((r) => `
+                        <a class="mini-item" href="job.html?id=${encodeURIComponent(r.id)}">
+                          <div>
+                            <div class="mini-item-title">${escapeHtml(r.title)}</div>
+                            <div class="mini-item-sub">${escapeHtml(r.category)} &bull; ${escapeHtml(formatDate(r.last_date))}</div>
+                          </div>
+                        </a>
+                      `).join("")}
+                    </div>
+                  </div>
+                ` : ""}
+              </aside>
+            </div>
+          `;
+
+          // Apply click tracking (never delays opening official link)
+          ["main-apply-btn", "side-apply-btn"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener("click", () => trackApplyClick(currentJob));
+          });
+
+          document.getElementById("save-job-btn").addEventListener("click", toggleSave);
+          document.getElementById("share-btn").addEventListener("click", async () => {
+            try {
+              if (navigator.share) {
+                await navigator.share({ title: job.title, url: window.location.href });
+              } else {
+                await navigator.clipboard.writeText(window.location.href);
+                showToast("Job link copied to clipboard!", "success");
+              }
+            } catch (_) {}
+          });
+        } catch (err) {
+          contentEl.innerHTML = `<div class="notice notice-error">Failed to load job details: ${escapeHtml(err.message || "Unknown error")}</div>`;
+        }
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>

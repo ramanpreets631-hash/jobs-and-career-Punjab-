@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Restricted Admin Console | Jobs and Career-Punjab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <div class="logo">
+        <span class="logo-mark">ADM</span>
+        <span class="logo-text">
+          Portal Management Console
+          <small>Authorized Administrators Only</small>
+        </span>
+      </div>
+      <div class="nav-auth">
+        <a href="index.html" target="_blank" class="btn btn-outline-light btn-sm">View Public Site</a>
+        <button type="button" class="btn btn-gold btn-sm hidden" id="admin-logout-btn">Sign Out</button>
+      </div>
+    </div>
+    <div class="brand-stripe"></div>
+  </header>
+
+  <!-- Gate: Admin Sign In / Access Denied -->
+  <main id="admin-gate" class="auth-page">
+    <div class="container" style="max-width:480px;">
+      <div class="panel" style="padding:32px;">
+        <span class="badge badge-closed" style="margin-bottom:10px;">Restricted Area</span>
+        <h1 style="margin:0 0 6px;color:var(--navy);font-size:1.5rem;">Administrator Sign In</h1>
+        <p style="margin:0 0 18px;font-size:0.88rem;color:var(--ink-muted);">Protected by Supabase Auth &amp; Row Level Security. Only accounts with <code>role = 'admin'</code> can manage jobs or view user records.</p>
+
+        <div id="gate-config-warn" class="notice notice-warn hidden">
+          <strong>Not Configured:</strong> Add your Supabase URL and Anon Key inside <code>js/config.js</code>, then run <code>supabase-schema.sql</code> and set your account role to <code>admin</code>.
+        </div>
+
+        <div id="gate-msg" class="notice hidden"></div>
+
+        <form id="admin-login-form">
+          <div class="form-group" style="margin-bottom:14px;">
+            <label for="adm-email">Admin Username or Email</label>
+            <input type="text" id="adm-email" required placeholder="admin or admin@example.com" autocomplete="username">
+          </div>
+          <div class="form-group" style="margin-bottom:18px;">
+            <label for="adm-password">Password</label>
+            <input type="password" id="adm-password" required placeholder="Enter password" autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="adm-login-submit">Verify &amp; Enter Console</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Main Admin Console -->
+  <main id="admin-console" class="container dashboard-shell hidden">
+    <div class="dashboard-top">
+      <div>
+        <h1>Jobs &amp; Portal Admin Dashboard</h1>
+        <p style="margin:4px 0 0;color:var(--ink-muted)" id="admin-who">Signed in as Administrator</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" id="refresh-all-btn">Refresh Data</button>
+        <button type="button" class="btn btn-apply btn-lg" id="open-add-job-btn">+ Add New Job</button>
+      </div>
+    </div>
+
+    <div id="demo-admin-banner" class="notice notice-warn hidden">
+      <strong>Local Preview Admin Mode:</strong> You are managing jobs &amp; settings locally in this browser (changes show immediately on <code>index.html</code>). For real security &amp; multi-user storage when publishing online, connect Supabase in <code>js/config.js</code> and sign in with a strong Supabase admin account (<code>role = 'admin'</code>).
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="num" id="kpi-total-jobs">0</div>
+        <div class="lbl">Total Jobs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num" id="kpi-open-jobs" style="color:var(--emerald)">0</div>
+        <div class="lbl">Open Now</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num" id="kpi-soon-jobs" style="color:var(--warn)">0</div>
+        <div class="lbl">Closing Soon</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num" id="kpi-closed-jobs" style="color:var(--danger)">0</div>
+        <div class="lbl">Closed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num" id="kpi-users">0</div>
+        <div class="lbl">Registered Users</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num" id="kpi-clicks">0</div>
+        <div class="lbl">Total Apply Redirects</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="dash-tabs">
+      <button type="button" class="active" data-adm-tab="jobs">Manage Jobs</button>
+      <button type="button" data-adm-tab="users">Registered Users</button>
+      <button type="button" data-adm-tab="applications">Apply Logs</button>
+      <button type="button" data-adm-tab="settings">Site Settings</button>
+    </div>
+
+    <!-- Tab 1: Jobs Management -->
+    <section class="panel" id="adm-panel-jobs">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;">
+          <input type="text" id="adm-job-search" placeholder="Search title, department, category..." style="max-width:300px;">
+          <select id="adm-job-cat-filter" style="max-width:190px;">
+            <option value="">All Categories</option>
+          </select>
+          <select id="adm-job-status-filter" style="max-width:170px;">
+            <option value="">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="Closing Soon">Closing Soon</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <span id="adm-job-count" style="font-size:0.86rem;color:var(--ink-muted);font-weight:700;"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Job Title / Department</th>
+              <th>Category</th>
+              <th>Vacancies</th>
+              <th>Last Date</th>
+              <th>Status</th>
+              <th>Featured</th>
+              <th>Clicks</th>
+              <th>Apply Link</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adm-jobs-tbody">
+            <tr><td colspan="9" style="text-align:center;padding:24px;">Loading jobs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 2: Registered Users -->
+    <section class="panel hidden" id="adm-panel-users">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <input type="text" id="adm-user-search" placeholder="Search name, email, phone, district..." style="max-width:340px;">
+        <button type="button" class="btn btn-emerald btn-sm" id="export-users-csv">Export Users CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>District / State</th>
+              <th>Qualification</th>
+              <th>Preferred Categories</th>
+              <th>Role</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody id="adm-users-tbody">
+            <tr><td colspan="8" style="text-align:center;padding:24px;">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 3: Apply Click Logs -->
+    <section class="panel hidden" id="adm-panel-applications">
+      <h3 style="margin-top:0;">Authenticated User Apply History</h3>
+      <p style="margin:-6px 0 14px;font-size:0.86rem;color:var(--ink-muted);">Shows which registered candidates clicked <strong>Apply Online</strong> and got redirected to the official recruitment site.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Job Title</th>
+              <th>Official Redirect URL</th>
+              <th>Clicked At</th>
+            </tr>
+          </thead>
+          <tbody id="adm-apps-tbody">
+            <tr><td colspan="4" style="text-align:center;padding:24px;">Loading logs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 4: Site Settings -->
+    <section class="panel hidden" id="adm-panel-settings">
+      <h3>Live Site Settings</h3>
+      <p style="margin:-6px 0 16px;font-size:0.86rem;color:var(--ink-muted);">Changes saved here appear immediately on the public homepage ticker and footer.</p>
+      <form id="settings-form">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="set-ticker">Top Announcement Ticker Text</label>
+            <textarea id="set-ticker" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="set-email">Support Email</label>
+            <input type="email" id="set-email">
+          </div>
+          <div class="form-group">
+            <label for="set-phone">Support Phone</label>
+            <input type="text" id="set-phone">
+          </div>
+          <div class="form-group">
+            <label for="set-telegram">Telegram Channel URL</label>
+            <input type="url" id="set-telegram" placeholder="https://t.me/...">
+          </div>
+          <div class="form-group">
+            <label for="set-youtube">YouTube Channel URL</label>
+            <input type="url" id="set-youtube" placeholder="https://youtube.com/...">
+          </div>
+          <div class="form-group full">
+            <label for="set-whatsapp">WhatsApp Channel / Group URL</label>
+            <input type="url" id="set-whatsapp" placeholder="https://whatsapp.com/channel/...">
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary btn-lg" id="save-settings-btn">Save Site Settings</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Add / Edit Job Modal -->
+  <div class="modal-backdrop" id="job-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="job-modal-title">Add New Job Listing</h3>
+        <button type="button" class="modal-close" id="close-job-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="job-form">
+        <div class="modal-body">
+          <input type="hidden" id="jf-id">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="jf-title">Job Title *</label>
+              <input type="text" id="jf-title" required placeholder="e.g. Punjab Police Sub-Inspector Recruitment 2027">
+            </div>
+            <div class="form-group">
+              <label for="jf-dept">Department / Organization *</label>
+              <input type="text" id="jf-dept" required placeholder="e.g. Punjab Police Department">
+            </div>
+            <div class="form-group">
+              <label for="jf-cat">Category *</label>
+              <select id="jf-cat" required></select>
+            </div>
+            <div class="form-group">
+              <label for="jf-location">Location *</label>
+              <input type="text" id="jf-location" required value="Punjab" placeholder="All Districts, Punjab">
+            </div>
+            <div class="form-group">
+              <label for="jf-vacancies">Total Vacancies</label>
+              <input type="number" id="jf-vacancies" min="0" placeholder="e.g. 500">
+            </div>
+            <div class="form-group">
+              <label for="jf-qual">Qualification Required *</label>
+              <input type="text" id="jf-qual" required placeholder="e.g. 12th Pass / Graduate / B.Ed">
+            </div>
+            <div class="form-group">
+              <label for="jf-salary">Salary / Pay Scale</label>
+              <input type="text" id="jf-salary" placeholder="e.g. Rs. 19,900 - 63,200 / month">
+            </div>
+            <div class="form-group">
+              <label for="jf-age">Age Limit</label>
+              <input type="text" id="jf-age" placeholder="e.g. 18 to 37 years">
+            </div>
+            <div class="form-group">
+              <label for="jf-advt">Advertisement Number</label>
+              <input type="text" id="jf-advt" placeholder="e.g. PSSSB/ADVT/01/2027">
+            </div>
+            <div class="form-group full">
+              <label for="jf-fee">Application Fee</label>
+              <input type="text" id="jf-fee" placeholder="e.g. Gen: Rs. 1,000 | SC/BC: Rs. 250">
+            </div>
+            <div class="form-group">
+              <label for="jf-posted">Posted Date *</label>
+              <input type="date" id="jf-posted" required>
+            </div>
+            <div class="form-group">
+              <label for="jf-last-date">Last Date to Apply *</label>
+              <input type="date" id="jf-last-date" required>
+            </div>
+            <div class="form-group">
+              <label for="jf-exam-date">Exam Date / Schedule</label>
+              <input type="text" id="jf-exam-date" placeholder="e.g. Tentative May 2027">
+            </div>
+            <div class="form-group">
+              <label for="jf-status">Status *</label>
+              <select id="jf-status" required>
+                <option value="Open">Open</option>
+                <option value="Closing Soon">Closing Soon</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="jf-apply-url" style="color:var(--rani)">Official Apply Online Link (Customer Redirect URL) *</label>
+              <input type="url" id="jf-apply-url" required placeholder="https://official-website.gov.in/apply">
+              <small style="color:var(--ink-muted)">Customers clicking <b>Apply Online</b> will be redirected directly to this exact official link.</small>
+            </div>
+            <div class="form-group">
+              <label for="jf-pdf-url">Official Notification PDF URL</label>
+              <input type="url" id="jf-pdf-url" placeholder="https://official-website.gov.in/notice.pdf">
+            </div>
+            <div class="form-group">
+              <label for="jf-web-url">Official Department Website URL</label>
+              <input type="url" id="jf-web-url" placeholder="https://official-website.gov.in/">
+            </div>
+
+            <div class="form-group full">
+              <label for="jf-image-url">Job Card Image / Banner URL</label>
+              <input type="text" id="jf-image-url" placeholder="assets/cat-police.jpg or https://...">
+              <div class="preset-row">
+                <button type="button" class="preset-btn" data-img="assets/cat-police.jpg">Police Photo</button>
+                <button type="button" class="preset-btn" data-img="assets/cat-teaching.jpg">Teaching Photo</button>
+                <button type="button" class="preset-btn" data-img="assets/cat-health.jpg">Health Photo</button>
+                <button type="button" class="preset-btn" data-img="assets/cat-office.jpg">Office/Clerk Photo</button>
+                <button type="button" class="preset-btn" data-img="assets/hero-banner.jpg">Campus Banner</button>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label for="jf-selection">Selection Process</label>
+              <textarea id="jf-selection" rows="3" placeholder="1. Written Exam&#10;2. Typing Test / Physical&#10;3. Document Verification"></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="jf-howto">How to Apply Instructions</label>
+              <textarea id="jf-howto" rows="2" placeholder="Click Apply Online to visit the official recruitment portal and submit your application."></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="jf-desc">Full Description / Important Notes</label>
+              <textarea id="jf-desc" rows="3" placeholder="Additional eligibility details, category-wise breakdown, or important notes..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label class="check-pill" style="width:fit-content">
+                <input type="checkbox" id="jf-featured">
+                <span>Mark as Featured Job (shows at top &amp; in Featured panel)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancel-job-modal">Cancel</button>
+          <button type="submit" class="btn btn-apply btn-lg" id="save-job-btn">Save Job Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script>
+    (function () {
+      const {
+        sb, isConfigured, escapeHtml, sanitizeUrl, formatDate, formatDateTime,
+        getCurrentUserProfile, showToast, getDemoJobs, saveDemoJobs,
+        getDemoUsers, isDemoAdmin, setDemoAdmin, clearAllDemoAuth,
+        getDemoSettings, saveDemoSettings
+      } = window.JCP;
+      const cfg = window.SITE_CONFIG || {};
+      const categories = cfg.CATEGORIES || [];
+
+      let adminSession = null;
+      let demoModeActive = false;
+      let jobs = [];
+      let users = [];
+      let applications = [];
+
+      // Populate category dropdowns
+      const catFilter = document.getElementById("adm-job-cat-filter");
+      const jfCat = document.getElementById("jf-cat");
+      categories.forEach((c) => {
+        catFilter.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(c.name)}">${escapeHtml(c.label)}</option>`);
+        jfCat.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(c.name)}">${escapeHtml(c.label)}</option>`);
+      });
+
+      const gate = document.getElementById("admin-gate");
+      const consoleEl = document.getElementById("admin-console");
+      const gateMsg = document.getElementById("gate-msg");
+      const logoutBtn = document.getElementById("admin-logout-btn");
+
+      function showGateError(text) {
+        gateMsg.className = "notice notice-error";
+        gateMsg.textContent = text;
+        gateMsg.classList.remove("hidden");
+      }
+
+      // Tabs
+      document.querySelectorAll("[data-adm-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-adm-tab]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          ["jobs", "users", "applications", "settings"].forEach((t) => {
+            document.getElementById(`adm-panel-${t}`).classList.toggle("hidden", t !== btn.dataset.admTab);
+          });
+        });
+      });
+
+      // Logout
+      logoutBtn.addEventListener("click", async () => {
+        if (sb) {
+          await sb.auth.signOut();
+        } else {
+          clearAllDemoAuth();
+        }
+        adminSession = null;
+        demoModeActive = false;
+        window.location.href = "login.html";
+      });
+
+      // KPI Calculation
+      function renderKPIs() {
+        document.getElementById("kpi-total-jobs").textContent = jobs.length;
+        document.getElementById("kpi-open-jobs").textContent = jobs.filter((j) => j.status === "Open").length;
+        document.getElementById("kpi-soon-jobs").textContent = jobs.filter((j) => j.status === "Closing Soon").length;
+        document.getElementById("kpi-closed-jobs").textContent = jobs.filter((j) => j.status === "Closed").length;
+        document.getElementById("kpi-users").textContent = users.length;
+        document.getElementById("kpi-clicks").textContent = jobs.reduce((sum, j) => sum + (Number(j.apply_clicks) || 0), 0);
+      }
+
+      // Load Data from Supabase (or local preview storage)
+      async function loadAllData() {
+        if (demoModeActive || !sb) {
+          jobs = getDemoJobs();
+          users = getDemoUsers();
+          applications = [];
+          const s = getDemoSettings();
+          document.getElementById("set-ticker").value = s.ticker_text || "";
+          document.getElementById("set-email").value = s.contact_email || "";
+          document.getElementById("set-phone").value = s.contact_phone || "";
+          document.getElementById("set-telegram").value = s.telegram_url || "";
+          document.getElementById("set-youtube").value = s.youtube_url || "";
+          document.getElementById("set-whatsapp").value = s.whatsapp_url || "";
+          renderKPIs();
+          renderJobsTable();
+          renderUsersTable();
+          renderAppsTable();
+          return;
+        }
+
+        const [jRes, uRes, aRes, sRes] = await Promise.all([
+          sb.from("jobs").select("*").order("created_at", { ascending: false }),
+          sb.from("profiles").select("*").order("created_at", { ascending: false }),
+          sb.from("applications").select("id, apply_url, clicked_at, user_id, job_id").order("clicked_at", { ascending: false }).limit(200),
+          sb.from("site_settings").select("*").eq("id", 1).maybeSingle()
+        ]);
+
+        if (jRes.error) showToast("Jobs load error: " + jRes.error.message, "error");
+        if (uRes.error) showToast("Users load error: " + uRes.error.message, "error");
+
+        jobs = jRes.data || [];
+        users = uRes.data || [];
+        applications = aRes.data || [];
+
+        if (sRes.data) {
+          document.getElementById("set-ticker").value = sRes.data.ticker_text || "";
+          document.getElementById("set-email").value = sRes.data.contact_email || "";
+          document.getElementById("set-phone").value = sRes.data.contact_phone || "";
+          document.getElementById("set-telegram").value = sRes.data.telegram_url || "";
+          document.getElementById("set-youtube").value = sRes.data.youtube_url || "";
+          document.getElementById("set-whatsapp").value = sRes.data.whatsapp_url || "";
+        }
+
+        renderKPIs();
+        renderJobsTable();
+        renderUsersTable();
+        renderAppsTable();
+      }
+
+      // Render Jobs Table
+      function renderJobsTable() {
+        const q = document.getElementById("adm-job-search").value.trim().toLowerCase();
+        const cat = catFilter.value;
+        const st = document.getElementById("adm-job-status-filter").value;
+
+        const filtered = jobs.filter((j) => {
+          if (cat && j.category !== cat) return false;
+          if (st && j.status !== st) return false;
+          if (q && !`${j.title} ${j.department} ${j.category}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        document.getElementById("adm-job-count").textContent = `${filtered.length} of ${jobs.length} jobs`;
+        const tbody = document.getElementById("adm-jobs-tbody");
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--ink-muted)">No jobs found. Click <b>+ Add New Job</b> to publish one.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((j) => `
+          <tr>
+            <td>
+              <strong>${escapeHtml(j.title)}</strong><br>
+              <small style="color:var(--ink-muted)">${escapeHtml(j.department)}</small>
+            </td>
+            <td><span class="badge badge-cat">${escapeHtml(j.category)}</span></td>
+            <td>${j.vacancies ?? "—"}</td>
+            <td style="white-space:nowrap">${escapeHtml(formatDate(j.last_date))}</td>
+            <td>
+              <select data-quick-status="${escapeHtml(j.id)}" style="padding:5px 8px;font-size:0.82rem;min-width:118px;">
+                <option value="Open" ${j.status === "Open" ? "selected" : ""}>Open</option>
+                <option value="Closing Soon" ${j.status === "Closing Soon" ? "selected" : ""}>Closing Soon</option>
+                <option value="Closed" ${j.status === "Closed" ? "selected" : ""}>Closed</option>
+              </select>
+            </td>
+            <td style="text-align:center">
+              <button type="button" class="btn btn-sm ${j.is_featured ? "btn-gold" : "btn-outline"}" data-toggle-feat="${escapeHtml(j.id)}" title="Toggle Featured">
+                ${j.is_featured ? "&#9733;" : "&#9734;"}
+              </button>
+            </td>
+            <td style="text-align:center;font-weight:700">${j.apply_clicks || 0}</td>
+            <td>
+              <a href="${escapeHtml(sanitizeUrl(j.apply_url, "#"))}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Test Link &nearr;</a>
+            </td>
+            <td style="white-space:nowrap">
+              <button type="button" class="btn btn-primary btn-sm" data-edit-job="${escapeHtml(j.id)}">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-job="${escapeHtml(j.id)}">Delete</button>
+            </td>
+          </tr>
+        `).join("");
+
+        tbody.querySelectorAll("[data-quick-status]").forEach((sel) => {
+          sel.addEventListener("change", async () => {
+            const id = sel.dataset.quickStatus;
+            if (demoModeActive || !sb) {
+              const item = jobs.find((x) => x.id === id);
+              if (item) item.status = sel.value;
+              saveDemoJobs(jobs);
+              renderKPIs();
+              showToast("Status updated!", "success");
+              return;
+            }
+            const { error } = await sb.from("jobs").update({ status: sel.value }).eq("id", id);
+            if (error) return showToast(error.message, "error");
+            const item = jobs.find((x) => x.id === id);
+            if (item) item.status = sel.value;
+            renderKPIs();
+            showToast("Status updated!", "success");
+          });
+        });
+
+        tbody.querySelectorAll("[data-toggle-feat]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.toggleFeat;
+            const item = jobs.find((x) => x.id === id);
+            if (!item) return;
+            const nextVal = !item.is_featured;
+            if (demoModeActive || !sb) {
+              item.is_featured = nextVal;
+              saveDemoJobs(jobs);
+              renderJobsTable();
+              showToast(nextVal ? "Marked as featured!" : "Removed from featured.", "info");
+              return;
+            }
+            const { error } = await sb.from("jobs").update({ is_featured: nextVal }).eq("id", id);
+            if (error) return showToast(error.message, "error");
+            item.is_featured = nextVal;
+            renderJobsTable();
+            showToast(nextVal ? "Marked as featured!" : "Removed from featured.", "info");
+          });
+        });
+
+        tbody.querySelectorAll("[data-edit-job]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = jobs.find((x) => x.id === btn.dataset.editJob);
+            if (item) openJobModal(item);
+          });
+        });
+
+        tbody.querySelectorAll("[data-del-job]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.delJob;
+            const item = jobs.find((x) => x.id === id);
+            if (!item) return;
+            if (!confirm(`Permanently delete "${item.title}"?`)) return;
+            if (demoModeActive || !sb) {
+              jobs = jobs.filter((x) => x.id !== id);
+              saveDemoJobs(jobs);
+              renderKPIs();
+              renderJobsTable();
+              showToast("Job deleted successfully.", "success");
+              return;
+            }
+            const { error } = await sb.from("jobs").delete().eq("id", id);
+            if (error) return showToast(error.message, "error");
+            jobs = jobs.filter((x) => x.id !== id);
+            renderKPIs();
+            renderJobsTable();
+            showToast("Job deleted successfully.", "success");
+          });
+        });
+      }
+
+      // Render Users Table
+      function renderUsersTable() {
+        const q = document.getElementById("adm-user-search").value.trim().toLowerCase();
+        const filtered = users.filter((u) => {
+          if (!q) return true;
+          return `${u.full_name} ${u.email} ${u.phone} ${u.district} ${u.qualification}`.toLowerCase().includes(q);
+        });
+        const tbody = document.getElementById("adm-users-tbody");
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--ink-muted)">No registered users found.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = filtered.map((u) => `
+          <tr>
+            <td><strong>${escapeHtml(u.full_name || "—")}</strong></td>
+            <td>${escapeHtml(u.email)}</td>
+            <td>${escapeHtml(u.phone || "—")}</td>
+            <td>${escapeHtml([u.district, u.state].filter(Boolean).join(", ") || "—")}</td>
+            <td>${escapeHtml(u.qualification || "—")}</td>
+            <td style="font-size:0.8rem">${escapeHtml((u.preferred_categories || []).join(", ") || "—")}</td>
+            <td><span class="badge ${u.role === "admin" ? "badge-featured" : "badge-cat"}">${escapeHtml(u.role)}</span></td>
+            <td style="white-space:nowrap">${escapeHtml(formatDateTime(u.created_at))}</td>
+          </tr>
+        `).join("");
+      }
+
+      // Render Applications Table
+      function renderAppsTable() {
+        const userMap = Object.fromEntries(users.map((u) => [u.id, u]));
+        const jobMap = Object.fromEntries(jobs.map((j) => [j.id, j]));
+        const tbody = document.getElementById("adm-apps-tbody");
+        if (!applications.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--ink-muted)">No apply-click logs recorded yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = applications.map((a) => {
+          const u = userMap[a.user_id];
+          const j = jobMap[a.job_id];
+          return `
+            <tr>
+              <td><strong>${escapeHtml(u ? (u.full_name || u.email) : "User")}</strong><br><small style="color:var(--ink-muted)">${escapeHtml(u ? u.email : "")}</small></td>
+              <td>${escapeHtml(j ? j.title : "Deleted Job")}</td>
+              <td style="max-width:280px;word-break:break-all"><a href="${escapeHtml(sanitizeUrl(a.apply_url, "#"))}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.apply_url)}</a></td>
+              <td style="white-space:nowrap">${escapeHtml(formatDateTime(a.clicked_at))}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Export Users CSV (safe against spreadsheet formula injection)
+      function csvCell(val) {
+        let s = String(val ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+
+      document.getElementById("export-users-csv").addEventListener("click", () => {
+        const headers = ["Full Name", "Email", "Phone", "District", "State", "Qualification", "DOB", "Preferred Categories", "Role", "Joined At"];
+        const lines = [
+          headers.map(csvCell).join(","),
+          ...users.map((u) => [
+            u.full_name, u.email, u.phone, u.district, u.state, u.qualification,
+            u.date_of_birth, (u.preferred_categories || []).join("; "), u.role, u.created_at
+          ].map(csvCell).join(","))
+        ];
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `jcp-registered-users-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Job Modal Logic
+      const modalBackdrop = document.getElementById("job-modal-backdrop");
+      const jobForm = document.getElementById("job-form");
+
+      function openJobModal(job = null) {
+        jobForm.reset();
+        const today = new Date().toISOString().slice(0, 10);
+        document.getElementById("jf-id").value = job ? job.id : "";
+        document.getElementById("job-modal-title").textContent = job ? "Edit Job Listing" : "Add New Job Listing";
+        document.getElementById("jf-title").value = job ? job.title : "";
+        document.getElementById("jf-dept").value = job ? job.department : "";
+        document.getElementById("jf-cat").value = job ? job.category : "Clerk & SSC";
+        document.getElementById("jf-location").value = job ? job.location : "Punjab";
+        document.getElementById("jf-vacancies").value = job && job.vacancies !== null ? job.vacancies : "";
+        document.getElementById("jf-qual").value = job ? job.qualification : "";
+        document.getElementById("jf-salary").value = job ? (job.salary || "") : "";
+        document.getElementById("jf-age").value = job ? (job.age_limit || "") : "18 to 37 years";
+        document.getElementById("jf-advt").value = job ? (job.advertisement_no || "") : "";
+        document.getElementById("jf-fee").value = job ? (job.application_fee || "") : "";
+        document.getElementById("jf-posted").value = job ? (job.posted_date || today) : today;
+        document.getElementById("jf-last-date").value = job ? (job.last_date || "") : "";
+        document.getElementById("jf-exam-date").value = job ? (job.exam_date || "") : "";
+        document.getElementById("jf-status").value = job ? job.status : "Open";
+        document.getElementById("jf-apply-url").value = job ? job.apply_url : "";
+        document.getElementById("jf-pdf-url").value = job ? (job.notification_url || "") : "";
+        document.getElementById("jf-web-url").value = job ? (job.official_website_url || "") : "";
+        document.getElementById("jf-image-url").value = job ? (job.image_url || "") : "";
+        document.getElementById("jf-selection").value = job ? (job.selection_process || "") : "";
+        document.getElementById("jf-howto").value = job ? (job.how_to_apply || "") : "Click Apply Online to redirect to the official website and submit your application before the closing date.";
+        document.getElementById("jf-desc").value = job ? (job.description || "") : "";
+        document.getElementById("jf-featured").checked = Boolean(job && job.is_featured);
+        modalBackdrop.classList.add("open");
+      }
+
+      function closeJobModal() {
+        modalBackdrop.classList.remove("open");
+      }
+
+      document.getElementById("open-add-job-btn").addEventListener("click", () => openJobModal(null));
+      document.getElementById("close-job-modal").addEventListener("click", closeJobModal);
+      document.getElementById("cancel-job-modal").addEventListener("click", closeJobModal);
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeJobModal();
+      });
+
+      document.querySelectorAll("[data-img]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("jf-image-url").value = btn.dataset.img;
+        });
+      });
+
+      // Save Job (Insert or Update)
+      jobForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById("save-job-btn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        const id = document.getElementById("jf-id").value;
+        const vacRaw = document.getElementById("jf-vacancies").value;
+        const payload = {
+          title: document.getElementById("jf-title").value.trim(),
+          department: document.getElementById("jf-dept").value.trim(),
+          category: document.getElementById("jf-cat").value,
+          location: document.getElementById("jf-location").value.trim() || "Punjab",
+          vacancies: vacRaw === "" ? null : Math.max(0, parseInt(vacRaw, 10)),
+          qualification: document.getElementById("jf-qual").value.trim(),
+          salary: document.getElementById("jf-salary").value.trim(),
+          age_limit: document.getElementById("jf-age").value.trim(),
+          advertisement_no: document.getElementById("jf-advt").value.trim(),
+          application_fee: document.getElementById("jf-fee").value.trim(),
+          posted_date: document.getElementById("jf-posted").value,
+          last_date: document.getElementById("jf-last-date").value,
+          exam_date: document.getElementById("jf-exam-date").value.trim(),
+          status: document.getElementById("jf-status").value,
+          apply_url: document.getElementById("jf-apply-url").value.trim(),
+          notification_url: document.getElementById("jf-pdf-url").value.trim(),
+          official_website_url: document.getElementById("jf-web-url").value.trim(),
+          image_url: document.getElementById("jf-image-url").value.trim(),
+          selection_process: document.getElementById("jf-selection").value.trim(),
+          how_to_apply: document.getElementById("jf-howto").value.trim(),
+          description: document.getElementById("jf-desc").value.trim(),
+          is_featured: document.getElementById("jf-featured").checked
+        };
+
+        try {
+          if (demoModeActive || !sb) {
+            if (id) {
+              jobs = jobs.map((j) => j.id === id ? { ...j, ...payload, id } : j);
+            } else {
+              jobs.unshift({
+                ...payload,
+                id: "demo-job-" + Date.now(),
+                apply_clicks: 0,
+                created_at: new Date().toISOString()
+              });
+            }
+            saveDemoJobs(jobs);
+            closeJobModal();
+            await loadAllData();
+            showToast(id ? "Job updated!" : "New job published locally!", "success");
+            return;
+          }
+
+          let err;
+          if (id) {
+            ({ error: err } = await sb.from("jobs").update(payload).eq("id", id));
+          } else {
+            payload.created_by = adminSession.user.id;
+            ({ error: err } = await sb.from("jobs").insert(payload));
+          }
+          if (err) throw err;
+          closeJobModal();
+          await loadAllData();
+          showToast(id ? "Job updated successfully!" : "New job published live!", "success");
+        } catch (err) {
+          showToast(err.message || "Could not save job.", "error");
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Save Job Listing";
+        }
+      });
+
+      // Save Site Settings
+      document.getElementById("settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("save-settings-btn");
+        btn.disabled = true;
+        try {
+          const sPayload = {
+            ticker_text: document.getElementById("set-ticker").value.trim(),
+            contact_email: document.getElementById("set-email").value.trim(),
+            contact_phone: document.getElementById("set-phone").value.trim(),
+            telegram_url: document.getElementById("set-telegram").value.trim(),
+            youtube_url: document.getElementById("set-youtube").value.trim(),
+            whatsapp_url: document.getElementById("set-whatsapp").value.trim(),
+            updated_at: new Date().toISOString()
+          };
+          if (demoModeActive || !sb) {
+            saveDemoSettings(sPayload);
+            showToast("Site settings updated locally!", "success");
+            return;
+          }
+          const { error } = await sb.from("site_settings").upsert({
+            id: 1,
+            ...sPayload
+          });
+          if (error) throw error;
+          showToast("Site settings updated live!", "success");
+        } catch (err) {
+          showToast(err.message || "Could not save settings.", "error");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Live filters
+      ["adm-job-search", "adm-job-cat-filter", "adm-job-status-filter"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderJobsTable);
+        document.getElementById(id).addEventListener("change", renderJobsTable);
+      });
+      document.getElementById("adm-user-search").addEventListener("input", renderUsersTable);
+      document.getElementById("refresh-all-btn").addEventListener("click", loadAllData);
+
+      // Verify Admin Role
+      async function verifyAndEnter() {
+        const { session, profile } = await getCurrentUserProfile();
+        if (!session) return false;
+        if (!profile || profile.role !== "admin") {
+          showGateError("Access Denied: Your account does not have Administrator privileges. Ask the site owner to grant admin role in Supabase.");
+          await sb.auth.signOut();
+          return false;
+        }
+        adminSession = session;
+        document.getElementById("admin-who").textContent = `Signed in as ${profile.full_name || session.user.email} (${session.user.email})`;
+        gate.classList.add("hidden");
+        consoleEl.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        await loadAllData();
+        return true;
+      }
+
+      // Enter Demo Admin Console (only when Supabase is not configured)
+      async function enterDemoAdmin() {
+        demoModeActive = true;
+        document.getElementById("admin-who").textContent = "Signed in as Local Preview Administrator (admin)";
+        document.getElementById("demo-admin-banner").classList.remove("hidden");
+        gate.classList.add("hidden");
+        consoleEl.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        await loadAllData();
+      }
+
+      document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        gateMsg.classList.add("hidden");
+        const rawUser = document.getElementById("adm-email").value.trim();
+        const password = document.getElementById("adm-password").value;
+
+        // Local preview mode before Supabase is connected
+        if (!sb) {
+          if (rawUser.toLowerCase() === "admin" && password === "admin") {
+            setDemoAdmin(true);
+            await enterDemoAdmin();
+            return;
+          }
+          showGateError("Invalid preview credentials. Use username 'admin' and password 'admin' in local preview mode.");
+          return;
+        }
+
+        const btn = document.getElementById("adm-login-submit");
+        btn.disabled = true;
+        btn.textContent = "Verifying...";
+        try {
+          let email = rawUser;
+          if (rawUser.toLowerCase() === "admin") {
+            if (cfg.ADMIN_EMAIL && cfg.ADMIN_EMAIL.includes("@")) {
+              email = cfg.ADMIN_EMAIL.trim();
+            } else {
+              throw new Error("Supabase is live! Enter your full administrator email address (or configure ADMIN_EMAIL in js/config.js).");
+            }
+          }
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await verifyAndEnter();
+        } catch (err) {
+          showGateError(err.message || "Authentication failed.");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Verify & Enter Console";
+        }
+      });
+
+      (async () => {
+        if (!isConfigured || !sb) {
+          const warn = document.getElementById("gate-config-warn");
+          warn.innerHTML = '<strong>Local Preview Mode:</strong> Sign in with username <code>admin</code> and password <code>admin</code> to test the full admin panel. Connect Supabase in <code>js/config.js</code> for live production security.';
+          warn.classList.remove("hidden");
+          if (isDemoAdmin()) {
+            await enterDemoAdmin();
+          }
+          return;
+        }
+        await verifyAndEnter();
+      })();
+    })();
+  </script>
+</body>
+</html>

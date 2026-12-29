@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login &amp; Register | Jobs and Career-Punjab</title>
+  <meta name="description" content="Sign in or create your free Jobs and Career-Punjab account to save your profile, bookmark jobs, and track official applications.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="logo" href="index.html">
+        <span class="logo-mark">JC</span>
+        <span class="logo-text">
+          Jobs &amp; Career-Punjab
+          <small>Verified Official Job Alerts</small>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#jobs">Latest Jobs</a>
+      </nav>
+    </div>
+    <div class="brand-stripe"></div>
+  </header>
+
+  <main class="auth-page">
+    <div class="container">
+      <div class="auth-card">
+        <div class="auth-visual">
+          <img src="assets/hero-banner.jpg" alt="Job seekers preparing for careers">
+          <div>
+            <span class="hero-eyebrow">&#128274; Powered by Supabase Auth</span>
+            <h2>Build Your Free Career Profile</h2>
+            <p style="color:rgba(255,255,255,0.85);margin:0;">All your registration details are securely stored in our Supabase database so you can access your account anytime from any device.</p>
+            <ul class="auth-benefits">
+              <li>&#10003; Save personal details, district &amp; qualification</li>
+              <li>&#10003; Bookmark favorite government &amp; banking jobs</li>
+              <li>&#10003; Track every official website link you applied to</li>
+              <li>&#10003; 100% free &amp; private candidate account</li>
+            </ul>
+          </div>
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.72);">&copy; 2026 Jobs and Career-Punjab</div>
+        </div>
+
+        <div class="auth-form-panel">
+          <div id="config-warning" class="notice notice-warn hidden">
+            <strong>Supabase Setup Required:</strong> Paste your real <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> inside <code>js/config.js</code> to enable live login, registration, and profile storage.
+          </div>
+
+          <div class="tab-bar">
+            <button type="button" id="tab-login" class="active">Sign In</button>
+            <button type="button" id="tab-register">Create Account</button>
+          </div>
+
+          <div id="auth-message" class="notice hidden"></div>
+
+          <!-- Login Form -->
+          <form id="login-form">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="login-email">Username or Email</label>
+                <input type="text" id="login-email" required placeholder="Enter username or email" autocomplete="username">
+              </div>
+              <div class="form-group full">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password">
+              </div>
+              <div class="form-group full">
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="login-submit">Sign In</button>
+              </div>
+            </div>
+            <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;">
+              <a href="#" id="forgot-link" style="font-weight:700;">Forgot password?</a>
+              <span style="color:var(--ink-muted)">New here? <a href="#" id="switch-to-register" style="font-weight:700;">Register Free</a></span>
+            </div>
+          </form>
+
+          <!-- Registration Form -->
+          <form id="register-form" class="hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="reg-name">Full Name *</label>
+                <input type="text" id="reg-name" required placeholder="Harpreet Singh">
+              </div>
+              <div class="form-group">
+                <label for="reg-phone">Phone Number *</label>
+                <input type="tel" id="reg-phone" required placeholder="+91 98765 43210">
+              </div>
+              <div class="form-group full">
+                <label for="reg-email">Email Address *</label>
+                <input type="email" id="reg-email" required placeholder="you@example.com" autocomplete="email">
+              </div>
+              <div class="form-group">
+                <label for="reg-district">District *</label>
+                <select id="reg-district" required></select>
+              </div>
+              <div class="form-group">
+                <label for="reg-qualification">Highest Qualification *</label>
+                <select id="reg-qualification" required></select>
+              </div>
+              <div class="form-group">
+                <label for="reg-dob">Date of Birth</label>
+                <input type="date" id="reg-dob">
+              </div>
+              <div class="form-group">
+                <label for="reg-state">State</label>
+                <input type="text" id="reg-state" value="Punjab" placeholder="Punjab">
+              </div>
+              <div class="form-group full">
+                <label>Preferred Job Categories</label>
+                <div class="checkbox-grid" id="reg-categories"></div>
+              </div>
+              <div class="form-group">
+                <label for="reg-password">Create Password *</label>
+                <input type="password" id="reg-password" required minlength="6" placeholder="Min. 6 characters" autocomplete="new-password">
+              </div>
+              <div class="form-group">
+                <label for="reg-confirm">Confirm Password *</label>
+                <input type="password" id="reg-confirm" required minlength="6" placeholder="Re-enter password" autocomplete="new-password">
+              </div>
+              <div class="form-group full">
+                <button type="submit" class="btn btn-apply btn-lg btn-block" id="register-submit">Create My Free Account</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Forgot Password Form -->
+          <form id="forgot-form" class="hidden">
+            <h3 style="margin:0 0 8px;color:var(--navy)">Reset Your Password</h3>
+            <p style="margin:0 0 14px;font-size:0.88rem;color:var(--ink-muted)">Enter your registered email and we will send you a password reset link via Supabase.</p>
+            <div class="form-group">
+              <label for="forgot-email">Email Address</label>
+              <input type="email" id="forgot-email" required placeholder="you@example.com">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:14px">Send Reset Link</button>
+            <p style="margin:12px 0 0;font-size:0.86rem;"><a href="#" id="back-to-login" style="font-weight:700;">&larr; Back to Sign In</a></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script>
+    (function () {
+      const {
+        sb, isConfigured, escapeHtml, getSession, getCurrentUserProfile, initPublicChrome,
+        getDemoUsers, saveDemoUsers, getDemoCurrentUser, setDemoCurrentUser,
+        isDemoAdmin, setDemoAdmin
+      } = window.JCP;
+      const cfg = window.SITE_CONFIG || {};
+
+      const tabLogin = document.getElementById("tab-login");
+      const tabRegister = document.getElementById("tab-register");
+      const loginForm = document.getElementById("login-form");
+      const regForm = document.getElementById("register-form");
+      const forgotForm = document.getElementById("forgot-form");
+      const msgBox = document.getElementById("auth-message");
+
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get("next") || "index.html";
+
+      // Populate dropdowns
+      const districtEl = document.getElementById("reg-district");
+      districtEl.innerHTML = '<option value="">Select district</option>' +
+        (cfg.PUNJAB_DISTRICTS || []).map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+
+      const qualEl = document.getElementById("reg-qualification");
+      qualEl.innerHTML = '<option value="">Select qualification</option>' +
+        (cfg.QUALIFICATIONS || []).map((q) => `<option value="${escapeHtml(q)}">${escapeHtml(q)}</option>`).join("");
+
+      const catsWrap = document.getElementById("reg-categories");
+      catsWrap.innerHTML = (cfg.CATEGORIES || []).map((c) => `
+        <label class="check-pill">
+          <input type="checkbox" name="pref-cat" value="${escapeHtml(c.name)}">
+          <span>${escapeHtml(c.name)}</span>
+        </label>
+      `).join("");
+
+      function showMessage(text, type) {
+        msgBox.className = `notice notice-${type}`;
+        msgBox.textContent = text;
+        msgBox.classList.remove("hidden");
+      }
+
+      function clearMessage() {
+        msgBox.classList.add("hidden");
+      }
+
+      function switchTab(mode) {
+        clearMessage();
+        forgotForm.classList.add("hidden");
+        if (mode === "register") {
+          tabRegister.classList.add("active");
+          tabLogin.classList.remove("active");
+          regForm.classList.remove("hidden");
+          loginForm.classList.add("hidden");
+        } else {
+          tabLogin.classList.add("active");
+          tabRegister.classList.remove("active");
+          loginForm.classList.remove("hidden");
+          regForm.classList.add("hidden");
+        }
+      }
+
+      tabLogin.addEventListener("click", () => switchTab("login"));
+      tabRegister.addEventListener("click", () => switchTab("register"));
+      document.getElementById("switch-to-register").addEventListener("click", (e) => {
+        e.preventDefault();
+        switchTab("register");
+      });
+      document.getElementById("forgot-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        clearMessage();
+        loginForm.classList.add("hidden");
+        regForm.classList.add("hidden");
+        forgotForm.classList.remove("hidden");
+      });
+      document.getElementById("back-to-login").addEventListener("click", (e) => {
+        e.preventDefault();
+        switchTab("login");
+      });
+
+      if (params.get("mode") === "register") switchTab("register");
+      if (!isConfigured || !sb) {
+        const warn = document.getElementById("config-warning");
+        warn.innerHTML = '<strong>Local Preview Mode:</strong> Create an account or sign in to open the website. To test the secret admin panel locally before connecting Supabase, sign in with username <code>admin</code> and password <code>admin</code>. Connect your Supabase URL &amp; Anon Key in <code>js/config.js</code> for live database storage &amp; production admin security.';
+        warn.classList.remove("hidden");
+      }
+
+      // Sign In
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const rawUser = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        const btn = document.getElementById("login-submit");
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+        clearMessage();
+
+        // Local preview mode (when Supabase credentials are not configured yet)
+        if (!sb) {
+          if (rawUser.toLowerCase() === "admin" && password === "admin") {
+            setDemoAdmin(true);
+            window.location.href = "portal-mgmt-9x7k.html";
+            return;
+          }
+          if (rawUser.toLowerCase() === "admin") {
+            showMessage("Invalid password for admin.", "error");
+            btn.disabled = false;
+            btn.textContent = "Sign In";
+            return;
+          }
+          const users = getDemoUsers();
+          const found = users.find((u) => u.email.toLowerCase() === rawUser.toLowerCase());
+          if (found) {
+            if (found._demo_pw && found._demo_pw !== password) {
+              showMessage("Incorrect password for this account.", "error");
+              btn.disabled = false;
+              btn.textContent = "Sign In";
+              return;
+            }
+            setDemoCurrentUser({ ...found, _demo_pw: undefined });
+          } else {
+            // Smooth preview sign-in for any candidate email/name
+            const nameGuess = rawUser.includes("@") ? rawUser.split("@")[0] : rawUser;
+            setDemoCurrentUser({
+              id: "demo-user-" + Date.now(),
+              email: rawUser.includes("@") ? rawUser : `${rawUser}@preview.local`,
+              full_name: nameGuess,
+              phone: "",
+              district: "",
+              state: "Punjab",
+              qualification: "",
+              date_of_birth: "",
+              preferred_categories: [],
+              role: "user",
+              created_at: new Date().toISOString()
+            });
+          }
+          window.location.href = "index.html";
+          return;
+        }
+
+        // Live Supabase Auth mode (strict server-verified authentication + RLS)
+        try {
+          let email = rawUser;
+          if (rawUser.toLowerCase() === "admin") {
+            if (cfg.ADMIN_EMAIL && cfg.ADMIN_EMAIL.includes("@")) {
+              email = cfg.ADMIN_EMAIL.trim();
+            } else {
+              throw new Error("Supabase is live! Enter your full administrator email address (or set ADMIN_EMAIL in js/config.js).");
+            }
+          }
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+
+          const { profile } = await getCurrentUserProfile();
+          if (profile && profile.role === "admin") {
+            window.location.href = "portal-mgmt-9x7k.html";
+            return;
+          }
+          window.location.href = /^https?:\/\//i.test(nextUrl) && !nextUrl.startsWith(window.location.origin)
+            ? "index.html"
+            : nextUrl;
+        } catch (err) {
+          showMessage(err.message || "Invalid username/email or password.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign In";
+        }
+      });
+
+      // Register & Save Full Profile Details to Supabase (or local preview storage)
+      regForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const password = document.getElementById("reg-password").value;
+        const confirm = document.getElementById("reg-confirm").value;
+        if (password !== confirm) {
+          showMessage("Passwords do not match. Please check and try again.", "error");
+          return;
+        }
+
+        const btn = document.getElementById("register-submit");
+        btn.disabled = true;
+        btn.textContent = "Creating account...";
+        clearMessage();
+
+        const fullName = document.getElementById("reg-name").value.trim();
+        const phone = document.getElementById("reg-phone").value.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const district = districtEl.value;
+        const state = document.getElementById("reg-state").value.trim() || "Punjab";
+        const qualification = qualEl.value;
+        const dob = document.getElementById("reg-dob").value || null;
+        const preferredCategories = Array.from(document.querySelectorAll('input[name="pref-cat"]:checked')).map((el) => el.value);
+
+        // Local preview mode registration
+        if (!sb) {
+          const users = getDemoUsers();
+          const newUser = {
+            id: "demo-user-" + Date.now(),
+            email,
+            full_name: fullName,
+            phone,
+            district,
+            state,
+            qualification,
+            date_of_birth: dob,
+            preferred_categories: preferredCategories,
+            role: "user",
+            created_at: new Date().toISOString()
+          };
+          const filtered = users.filter((u) => u.email.toLowerCase() !== email.toLowerCase());
+          filtered.unshift({ ...newUser, _demo_pw: password });
+          saveDemoUsers(filtered);
+          setDemoCurrentUser(newUser);
+          window.location.href = "index.html";
+          return;
+        }
+
+        try {
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                full_name: fullName,
+                phone,
+                district,
+                state,
+                qualification,
+                date_of_birth: dob,
+                preferred_categories: preferredCategories
+              }
+            }
+          });
+          if (error) throw error;
+
+          if (data.session && data.user) {
+            await sb.from("profiles").upsert({
+              id: data.user.id,
+              email,
+              full_name: fullName,
+              phone,
+              district,
+              state,
+              qualification,
+              date_of_birth: dob,
+              preferred_categories: preferredCategories
+            }, { onConflict: "id" });
+
+            window.location.href = "index.html";
+          } else {
+            showMessage("Account created! Please check your email inbox to confirm your address, then sign in to open the website.", "success");
+            regForm.reset();
+          }
+        } catch (err) {
+          showMessage(err.message || "Could not create account. Please try again.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Create My Free Account";
+        }
+      });
+
+      // Forgot Password
+      forgotForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!sb) {
+          showMessage("Please configure Supabase in js/config.js first.", "error");
+          return;
+        }
+        try {
+          const email = document.getElementById("forgot-email").value.trim();
+          const { error } = await sb.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          });
+          if (error) throw error;
+          showMessage("Password reset email sent! Check your inbox.", "success");
+        } catch (err) {
+          showMessage(err.message || "Could not send reset email.", "error");
+        }
+      });
+
+      (async () => {
+        initPublicChrome();
+        if (sb) {
+          const session = await getSession();
+          if (session) window.location.href = "index.html";
+        } else if (isDemoAdmin()) {
+          window.location.href = "portal-mgmt-9x7k.html";
+        } else if (getDemoCurrentUser()) {
+          window.location.href = "index.html";
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
