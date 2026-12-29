@@ -39,7 +39,7 @@
             <h2>Build Your Free Career Profile</h2>
             <p style="color:rgba(255,255,255,0.85);margin:0;">All your registration details are securely stored in our Supabase database so you can access your account anytime from any device.</p>
             <ul class="auth-benefits">
-              <li>&#10003; Save personal details, district &amp; qualification</li>
+              <li>&#10003; Quick 10-second signup with your job preferences</li>
               <li>&#10003; Bookmark favorite government &amp; banking jobs</li>
               <li>&#10003; Track every official website link you applied to</li>
               <li>&#10003; 100% free &amp; private candidate account</li>
@@ -81,51 +81,27 @@
             </div>
           </form>
 
-          <!-- Registration Form -->
+          <!-- Simple Registration Form -->
           <form id="register-form" class="hidden">
             <div class="form-grid">
-              <div class="form-group">
+              <div class="form-group full">
                 <label for="reg-name">Full Name *</label>
-                <input type="text" id="reg-name" required placeholder="Harpreet Singh">
-              </div>
-              <div class="form-group">
-                <label for="reg-phone">Phone Number *</label>
-                <input type="tel" id="reg-phone" required placeholder="+91 98765 43210">
+                <input type="text" id="reg-name" required placeholder="Your full name">
               </div>
               <div class="form-group full">
                 <label for="reg-email">Email Address *</label>
                 <input type="email" id="reg-email" required placeholder="you@example.com" autocomplete="email">
               </div>
-              <div class="form-group">
-                <label for="reg-district">District *</label>
-                <select id="reg-district" required></select>
-              </div>
-              <div class="form-group">
-                <label for="reg-qualification">Highest Qualification *</label>
-                <select id="reg-qualification" required></select>
-              </div>
-              <div class="form-group">
-                <label for="reg-dob">Date of Birth</label>
-                <input type="date" id="reg-dob">
-              </div>
-              <div class="form-group">
-                <label for="reg-state">State</label>
-                <input type="text" id="reg-state" value="Punjab" placeholder="Punjab">
+              <div class="form-group full">
+                <label for="reg-password">Password *</label>
+                <input type="password" id="reg-password" required minlength="6" placeholder="Min. 6 characters" autocomplete="new-password">
               </div>
               <div class="form-group full">
                 <label>Preferred Job Categories</label>
                 <div class="checkbox-grid" id="reg-categories"></div>
               </div>
-              <div class="form-group">
-                <label for="reg-password">Create Password *</label>
-                <input type="password" id="reg-password" required minlength="6" placeholder="Min. 6 characters" autocomplete="new-password">
-              </div>
-              <div class="form-group">
-                <label for="reg-confirm">Confirm Password *</label>
-                <input type="password" id="reg-confirm" required minlength="6" placeholder="Re-enter password" autocomplete="new-password">
-              </div>
               <div class="form-group full">
-                <button type="submit" class="btn btn-apply btn-lg btn-block" id="register-submit">Create My Free Account</button>
+                <button type="submit" class="btn btn-apply btn-lg btn-block" id="register-submit">Create Account &amp; Enter Portal</button>
               </div>
             </div>
           </form>
@@ -146,6 +122,19 @@
     </div>
   </main>
 
+  <footer class="site-footer" style="margin-top:0;padding:24px 0 16px;">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>&copy; 2026 Jobs and Career-Punjab</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a id="footer-youtube-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="social-pill yt">YouTube</a>
+          <a href="https://github.com/ramanpreets631-hash" target="_blank" rel="noopener noreferrer" class="social-pill gh">GitHub</a>
+        </div>
+      </div>
+      <div class="footer-credit">Created by - <strong>Ramanpreet Singh</strong></div>
+    </div>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
@@ -154,7 +143,7 @@
       const {
         sb, isConfigured, escapeHtml, getSession, getCurrentUserProfile, initPublicChrome,
         getDemoUsers, saveDemoUsers, getDemoCurrentUser, setDemoCurrentUser,
-        isDemoAdmin, setDemoAdmin
+        isDemoAdmin, setDemoAdmin, hydrateSiteSettings
       } = window.JCP;
       const cfg = window.SITE_CONFIG || {};
 
@@ -168,15 +157,7 @@
       const params = new URLSearchParams(window.location.search);
       const nextUrl = params.get("next") || "index.html";
 
-      // Populate dropdowns
-      const districtEl = document.getElementById("reg-district");
-      districtEl.innerHTML = '<option value="">Select district</option>' +
-        (cfg.PUNJAB_DISTRICTS || []).map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-
-      const qualEl = document.getElementById("reg-qualification");
-      qualEl.innerHTML = '<option value="">Select qualification</option>' +
-        (cfg.QUALIFICATIONS || []).map((q) => `<option value="${escapeHtml(q)}">${escapeHtml(q)}</option>`).join("");
-
+      // Populate preferred categories
       const catsWrap = document.getElementById("reg-categories");
       catsWrap.innerHTML = (cfg.CATEGORIES || []).map((c) => `
         <label class="check-pill">
@@ -319,28 +300,17 @@
         }
       });
 
-      // Register & Save Full Profile Details to Supabase (or local preview storage)
+      // Simple Registration & Instant Auto-Login into the Website
       regForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const password = document.getElementById("reg-password").value;
-        const confirm = document.getElementById("reg-confirm").value;
-        if (password !== confirm) {
-          showMessage("Passwords do not match. Please check and try again.", "error");
-          return;
-        }
-
         const btn = document.getElementById("register-submit");
         btn.disabled = true;
         btn.textContent = "Creating account...";
         clearMessage();
 
         const fullName = document.getElementById("reg-name").value.trim();
-        const phone = document.getElementById("reg-phone").value.trim();
         const email = document.getElementById("reg-email").value.trim();
-        const district = districtEl.value;
-        const state = document.getElementById("reg-state").value.trim() || "Punjab";
-        const qualification = qualEl.value;
-        const dob = document.getElementById("reg-dob").value || null;
+        const password = document.getElementById("reg-password").value;
         const preferredCategories = Array.from(document.querySelectorAll('input[name="pref-cat"]:checked')).map((el) => el.value);
 
         // Local preview mode registration
@@ -350,11 +320,11 @@
             id: "demo-user-" + Date.now(),
             email,
             full_name: fullName,
-            phone,
-            district,
-            state,
-            qualification,
-            date_of_birth: dob,
+            phone: "",
+            district: "",
+            state: "Punjab",
+            qualification: "",
+            date_of_birth: null,
             preferred_categories: preferredCategories,
             role: "user",
             created_at: new Date().toISOString()
@@ -374,40 +344,42 @@
             options: {
               data: {
                 full_name: fullName,
-                phone,
-                district,
-                state,
-                qualification,
-                date_of_birth: dob,
                 preferred_categories: preferredCategories
               }
             }
           });
           if (error) throw error;
 
-          if (data.session && data.user) {
+          let activeSession = data.session;
+          let activeUser = data.user;
+
+          // If Supabase returned no session, try immediate sign-in (works when Confirm Email is off)
+          if (!activeSession) {
+            const signInRes = await sb.auth.signInWithPassword({ email, password });
+            if (!signInRes.error && signInRes.data && signInRes.data.session) {
+              activeSession = signInRes.data.session;
+              activeUser = signInRes.data.user;
+            }
+          }
+
+          if (activeSession && activeUser) {
             await sb.from("profiles").upsert({
-              id: data.user.id,
+              id: activeUser.id,
               email,
               full_name: fullName,
-              phone,
-              district,
-              state,
-              qualification,
-              date_of_birth: dob,
               preferred_categories: preferredCategories
             }, { onConflict: "id" });
 
             window.location.href = "index.html";
-          } else {
-            showMessage("Account created! Please check your email inbox to confirm your address, then sign in to open the website.", "success");
-            regForm.reset();
+            return;
           }
+
+          showMessage("Turn OFF 'Confirm email' in Supabase (Authentication → Providers → Email) so new accounts log in directly without email verification.", "warn");
         } catch (err) {
           showMessage(err.message || "Could not create account. Please try again.", "error");
         } finally {
           btn.disabled = false;
-          btn.textContent = "Create My Free Account";
+          btn.textContent = "Create Account & Enter Portal";
         }
       });
 
@@ -432,6 +404,7 @@
 
       (async () => {
         initPublicChrome();
+        hydrateSiteSettings();
         if (sb) {
           const session = await getSession();
           if (session) window.location.href = "index.html";
