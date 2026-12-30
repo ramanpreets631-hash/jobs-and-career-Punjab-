@@ -497,6 +497,8 @@
     }
 
     const authSlot = document.getElementById("nav-auth-slot");
+    // Attach secret admin entry triggers (keyboard shortcut + 5-tap footer credit)
+    initSecretAdminEntry();
     if (!authSlot) return;
 
     const session = await getSession();
@@ -504,30 +506,80 @@
     const demoAdm = isDemoAdmin();
 
     if (session) {
+      let isAdmin = false;
+      try {
+        const { data: prof } = await sbClient
+          .from("profiles")
+          .select("role, full_name")
+          .eq("id", session.user.id)
+          .maybeSingle();
+        isAdmin = Boolean(prof && prof.role === "admin");
+        var profName = prof && prof.full_name;
+      } catch (_) {}
+
       const displayName =
+        (profName && profName.split(" ")[0]) ||
         session.user.user_metadata?.full_name?.split(" ")[0] ||
         session.user.email?.split("@")[0] ||
         "Account";
-      authSlot.innerHTML = `<a href="profile.html" class="btn btn-gold btn-sm">My Account (${escapeHtml(displayName)})</a><button type="button" class="btn btn-outline-light btn-sm" id="nav-signout-btn">Sign Out</button>`;
+
+      if (isAdmin) {
+        authSlot.innerHTML = `<a href="portal-mgmt-9x7k.html" class="btn btn-apply btn-sm">Admin Panel</a><button type="button" class="btn btn-outline-light btn-sm" id="nav-signout-btn">Sign Out</button>`;
+      } else {
+        authSlot.innerHTML = `<a href="profile.html" class="btn btn-gold btn-sm">My Account (${escapeHtml(displayName)})</a><button type="button" class="btn btn-outline-light btn-sm" id="nav-signout-btn">Sign Out</button>`;
+      }
       document.getElementById("nav-signout-btn")?.addEventListener("click", async () => {
         await sbClient.auth.signOut();
-        window.location.href = "login.html";
+        window.location.href = "index.html";
       });
     } else if (demoUser) {
       const displayName = (demoUser.full_name || demoUser.email || "Candidate").split(" ")[0];
       authSlot.innerHTML = `<a href="profile.html" class="btn btn-gold btn-sm">My Account (${escapeHtml(displayName)})</a><button type="button" class="btn btn-outline-light btn-sm" id="nav-signout-btn">Sign Out</button>`;
       document.getElementById("nav-signout-btn")?.addEventListener("click", () => {
         clearAllDemoAuth();
-        window.location.href = "login.html";
+        window.location.href = "index.html";
       });
     } else if (demoAdm) {
-      authSlot.innerHTML = `<button type="button" class="btn btn-outline-light btn-sm" id="nav-signout-btn">Sign Out (Admin)</button>`;
+      authSlot.innerHTML = `<a href="portal-mgmt-9x7k.html" class="btn btn-apply btn-sm">Admin Panel</a><button type="button" class="btn btn-outline-light btn-sm" id="nav-signout-btn">Sign Out</button>`;
       document.getElementById("nav-signout-btn")?.addEventListener("click", () => {
         clearAllDemoAuth();
-        window.location.href = "login.html";
+        window.location.href = "index.html";
       });
     } else {
       authSlot.innerHTML = `<a href="login.html" class="btn btn-outline-light btn-sm">Login</a><a href="login.html?mode=register" class="btn btn-gold btn-sm">Register Free</a>`;
+    }
+  }
+
+  // Discreet single-site admin launcher (still protected by Supabase Auth + RLS)
+  let _secretEntryBound = false;
+  function initSecretAdminEntry() {
+    if (_secretEntryBound) return;
+    _secretEntryBound = true;
+
+    // 1. Desktop shortcut: Ctrl + Shift + Alt + A
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        window.location.href = "portal-mgmt-9x7k.html";
+      }
+    });
+
+    // 2. Mobile / desktop discreet trigger: 5 quick taps on the footer creator line
+    const credit = document.querySelector(".footer-credit");
+    if (credit) {
+      let taps = 0;
+      let timer = null;
+      credit.style.cursor = "default";
+      credit.addEventListener("click", () => {
+        taps++;
+        clearTimeout(timer);
+        if (taps >= 5) {
+          taps = 0;
+          window.location.href = "portal-mgmt-9x7k.html";
+          return;
+        }
+        timer = setTimeout(() => { taps = 0; }, 1600);
+      });
     }
   }
 
@@ -548,19 +600,20 @@
       if (phoneEl && settings.contact_phone) {
         phoneEl.textContent = settings.contact_phone;
       }
-      const socialWrap = document.getElementById("footer-socials");
-      if (socialWrap) {
+      const ytLink = document.getElementById("footer-youtube-link");
+      if (ytLink && settings.youtube_url && /^https?:\/\//i.test(settings.youtube_url)) {
+        ytLink.href = settings.youtube_url;
+      }
+      const extraWrap = document.getElementById("footer-socials-extra");
+      if (extraWrap) {
         const items = [];
         if (settings.telegram_url && /^https?:\/\//i.test(settings.telegram_url)) {
           items.push(`<a href="${escapeHtml(settings.telegram_url)}" target="_blank" rel="noopener noreferrer" class="social-pill">Telegram</a>`);
         }
-        if (settings.youtube_url && /^https?:\/\//i.test(settings.youtube_url)) {
-          items.push(`<a href="${escapeHtml(settings.youtube_url)}" target="_blank" rel="noopener noreferrer" class="social-pill">YouTube</a>`);
-        }
         if (settings.whatsapp_url && /^https?:\/\//i.test(settings.whatsapp_url)) {
           items.push(`<a href="${escapeHtml(settings.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="social-pill">WhatsApp</a>`);
         }
-        if (items.length) socialWrap.innerHTML = items.join("");
+        extraWrap.innerHTML = items.join("");
       }
     } catch (_) {
       // Keep graceful defaults

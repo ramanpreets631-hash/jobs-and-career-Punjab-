@@ -6,9 +6,9 @@ No build step or Node.js installation is required — this site deploys directly
 
 ## Project Structure
 
-- `login.html` — Candidate login, free registration & password reset (opens first for logged-out visitors)
-- `index.html` — Main job portal (hero banner, categories, search/filters, Card & Table views)
+- `index.html` — Main public job portal (opens directly for visitors — hero banner, categories, search/filters, Card & Table views)
 - `job.html` — Dynamic job details page with direct official Apply Online redirects & bookmarks
+- `login.html` — Optional candidate login, simple registration & password reset
 - `profile.html` — Logged-in user account dashboard (saved profile details, bookmarks & apply history)
 - `style.css` — Responsive design system
 - `js/config.js` — Supabase project URL, publishable key & category catalog

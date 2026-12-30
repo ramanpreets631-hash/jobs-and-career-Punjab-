@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body style="visibility:hidden">
+<body>
   <header class="site-header">
     <div class="container navbar">
       <a class="logo" href="index.html">
@@ -48,8 +48,13 @@
     <div class="container">
       <div class="footer-bottom" style="border-top:none;padding-top:0;">
         <span>&copy; 2026 Jobs and Career-Punjab. Always verify final details from the official department notification.</span>
-        <a href="index.html" style="color:var(--gold);font-weight:700;">&larr; Back to All Jobs</a>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <a id="footer-youtube-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="social-pill yt">YouTube</a>
+          <a href="https://github.com/ramanpreets631-hash" target="_blank" rel="noopener noreferrer" class="social-pill gh">GitHub</a>
+          <a href="index.html" style="color:var(--gold);font-weight:700;margin-left:6px;">&larr; Back to All Jobs</a>
+        </div>
       </div>
+      <div class="footer-credit">Created by - <strong>Ramanpreet Singh</strong></div>
     </div>
   </footer>
 
@@ -61,7 +66,7 @@
       const {
         sb, escapeHtml, sanitizeUrl, getJobImage, getEffectiveStatus, formatDate,
         statusBadgeHtml, fetchJobById, getSession, trackApplyClick, showToast, initPublicChrome,
-        requireSiteAccess
+        requireSiteAccess, hydrateSiteSettings
       } = window.JCP;
 
       const params = new URLSearchParams(window.location.search);
@@ -124,11 +129,8 @@
       }
 
       async function init() {
-        const allowed = await requireSiteAccess();
-        if (!allowed) return;
-        document.body.style.visibility = "visible";
-
         initPublicChrome();
+        hydrateSiteSettings();
         try {
           const { job, related } = await fetchJobById(jobId);
           if (!job) {
